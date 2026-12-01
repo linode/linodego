@@ -57,6 +57,36 @@ func TestWaitForVolumeStatusSuccess(t *testing.T) {
 	}
 }
 
+func TestWaitForNFSSnapshotStatusError(t *testing.T) {
+	client := createMockClient(t)
+	client.SetPollDelay(time.Millisecond)
+
+	polls := 0
+	httpmock.RegisterRegexpResponder("GET", mockRequestURL(t, "nfs/spaces/123/filesystems/456/snapshots/789"),
+		func(_ *http.Request) (*http.Response, error) {
+			polls++
+			return httpmock.NewJsonResponse(http.StatusOK, linodego.NFSSnapshot{
+				ID:     789,
+				Status: linodego.NFSSnapshotStatusError,
+			})
+		})
+
+	_, err := client.WaitForNFSSnapshotStatus(
+		waitTestContext(t, time.Second),
+		123,
+		456,
+		789,
+		linodego.NFSSnapshotStatusActive,
+	)
+	if err == nil || err.Error() != "NFS Snapshot 789 reached status error while waiting for status active" {
+		t.Fatalf("expected snapshot error status, got %v", err)
+	}
+
+	if polls != 1 {
+		t.Fatalf("expected 1 poll, got %d", polls)
+	}
+}
+
 func TestWaitForVolumeLinodeIDNil(t *testing.T) {
 	client := createMockClient(t)
 	client.SetPollDelay(time.Millisecond)

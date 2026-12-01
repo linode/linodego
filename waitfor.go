@@ -326,6 +326,43 @@ func (client Client) WaitForNFSQuotaStatus(
 	)
 }
 
+// WaitForNFSSnapshotStatus waits for the NFS Snapshot to reach the desired state
+// before returning.
+func (client Client) WaitForNFSSnapshotStatus(
+	ctx context.Context,
+	spaceID int,
+	filesystemID int,
+	snapshotID int,
+	status NFSSnapshotStatus,
+) (*NFSSnapshot, error) {
+	return poll(ctx, &client,
+		func(ctx context.Context) (*NFSSnapshot, bool, error) {
+			snapshot, err := client.GetNFSSnapshot(ctx, spaceID, filesystemID, snapshotID)
+			if err != nil {
+				return snapshot, false, err
+			}
+
+			if snapshot.Status == status {
+				return snapshot, true, nil
+			}
+
+			if snapshot.Status == NFSSnapshotStatusError {
+				return snapshot, false, fmt.Errorf(
+					"NFS Snapshot %d reached status %s while waiting for status %s",
+					snapshotID,
+					snapshot.Status,
+					status,
+				)
+			}
+
+			return snapshot, false, nil
+		},
+		func() error {
+			return fmt.Errorf("Error waiting for NFS Snapshot %d status %s: %w", snapshotID, status, ctx.Err())
+		},
+	)
+}
+
 // WaitForLKEClusterStatus waits for the LKECluster to reach the desired state
 // before returning.
 func (client Client) WaitForLKEClusterStatus(ctx context.Context, clusterID int, status LKEClusterStatus) (*LKECluster, error) {
