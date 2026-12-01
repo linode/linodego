@@ -77,7 +77,7 @@ func findExistingNFSFilesystem(
 		require.NoErrorf(t, err, "Error listing NFS Filesystems in Space %d: %v", space.ID, err)
 
 		for _, fs := range filesystems {
-			if fs.Status != linodego.NFSFilesystemStatusActive || fs.MaxCapacityBytes == 0 || fs.MaxFileCount == 0 {
+			if fs.Status != linodego.NFSFilesystemStatusActive || fs.MaxCapacityBytes == 0 || fs.MaxFileCount == linodego.Pointer(int64(0)) {
 				continue
 			}
 
@@ -85,7 +85,7 @@ func findExistingNFSFilesystem(
 				Label:            fs.Label,
 				Region:           fs.Region,
 				MaxCapacityBytes: &fs.MaxCapacityBytes,
-				MaxFileCount:     &fs.MaxFileCount,
+				MaxFileCount:     fs.MaxFileCount,
 				ProtocolVersions: &fs.ProtocolVersions,
 				Tags:             &fs.Tags,
 			}
@@ -217,7 +217,7 @@ func verifyNFSFilesystemDetails(t *testing.T, filesystem *linodego.NFSFilesystem
 	require.NotNil(t, createOpts.MaxCapacityBytes)
 	require.NotNil(t, createOpts.MaxFileCount)
 	assert.Equal(t, *createOpts.MaxCapacityBytes, filesystem.MaxCapacityBytes)
-	assert.Equal(t, *createOpts.MaxFileCount, filesystem.MaxFileCount)
+	assert.Equal(t, *createOpts.MaxFileCount, *filesystem.MaxFileCount)
 	assert.NotEmpty(t, filesystem.MountTargetIPs)
 	assert.NotNil(t, filesystem.MountTargetFQDN)
 	assert.NotNil(t, filesystem.Stats)
@@ -432,7 +432,7 @@ func TestNFSFilesystem_GetRootQuota_smoke(t *testing.T) {
 	assert.Len(t, quotas, 1)
 	assert.Contains(t, quotas[0].Path, mountDir)
 	assert.True(t, quotas[0].IsRoot)
-	assert.Equal(t, filesystem.MaxFileCount, *quotas[0].MaxFileCount)
+	assert.Equal(t, *filesystem.MaxFileCount, *quotas[0].MaxFileCount)
 	verifyNFSFilesystemQuota(t, linodego.Pointer(quotas[0]), filesystem)
 }
 
@@ -476,7 +476,7 @@ func TestNFSFilesystem_UpdateCustomQuota(t *testing.T) {
 	// Find existing root quota
 	var rootQuota *linodego.NFSQuota
 	for _, quota := range quotas {
-		if quota.IsRoot && quota.MaxCapacityBytes != nil && quota.MaxFileCount != nil {
+		if quota.IsRoot && quota.MaxCapacityBytes != nil {
 			rootQuota = &quota
 			break
 		}
@@ -484,8 +484,14 @@ func TestNFSFilesystem_UpdateCustomQuota(t *testing.T) {
 	require.NotNil(t, rootQuota, "Root quota not found")
 
 	// User or Group limits cannot be higher than the root quota
+	var newMaxFileCount int64
+	if rootQuota.MaxFileCount == nil {
+		newMaxFileCount = int64(500)
+	} else {
+		newMaxFileCount = min(int64(500), *rootQuota.MaxFileCount)
+	}
 	newMaxCapacityBytes := min(int64(268435456), *rootQuota.MaxCapacityBytes)
-	newMaxFileCount := min(int64(500), *rootQuota.MaxFileCount)
+
 	updateOpts := linodego.NFSQuotaUpdateOptions{
 		MaxCapacityBytes: linodego.Pointer(rootQuota.MaxCapacityBytes),
 		MaxFileCount:     linodego.Pointer(rootQuota.MaxFileCount),

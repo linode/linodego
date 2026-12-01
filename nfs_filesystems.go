@@ -43,7 +43,7 @@ type NFSFilesystem struct {
 	MountTargetIPs     []string             `json:"mount_target_ips"`
 	MountTargetFQDN    *string              `json:"mount_target_fqdn"`
 	MaxCapacityBytes   int64                `json:"max_capacity_bytes"`
-	MaxFileCount       int64                `json:"max_file_count"`
+	MaxFileCount       *int64               `json:"max_file_count"`
 	SnapshotUsageBytes *int64               `json:"snapshot_usage_bytes"`
 	LDAPConfigID       *string              `json:"ldap_config_id"`
 	SourceSnapshotID   *int                 `json:"source_snapshot_id"`
@@ -128,7 +128,7 @@ func (n NFSFilesystem) GetCreateOptions() NFSFilesystemCreateOptions {
 		Label:            n.Label,
 		Region:           n.Region,
 		MaxCapacityBytes: Pointer(n.MaxCapacityBytes),
-		MaxFileCount:     Pointer(n.MaxFileCount),
+		MaxFileCount:     n.MaxFileCount,
 	}
 
 	if n.ProtocolVersions != nil {
@@ -147,7 +147,7 @@ func (n NFSFilesystem) GetUpdateOptions() NFSFilesystemUpdateOptions {
 	result := NFSFilesystemUpdateOptions{
 		Label:            Pointer(n.Label),
 		MaxCapacityBytes: Pointer(n.MaxCapacityBytes),
-		MaxFileCount:     Pointer(Pointer(n.MaxFileCount)),
+		MaxFileCount:     Pointer(n.MaxFileCount),
 	}
 
 	if n.Tags != nil {
