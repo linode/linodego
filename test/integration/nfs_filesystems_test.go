@@ -106,16 +106,13 @@ func setupNFSFilesystem(
 ) (*linodego.Client, *linodego.NFSSpace, *linodego.NFSFilesystem, linodego.NFSFilesystemCreateOptions) {
 	t.Helper()
 	client, fixtureTeardown := createTestClient(t, fixtureYaml)
+	t.Cleanup(fixtureTeardown)
 
 	// To avoid creating a new filesystem for every test run, especially when quotas are created
 	if findExisting {
 		space, filesystem, filesystemOpts, found := findExistingNFSFilesystem(t, client)
 
 		if found {
-			t.Cleanup(func() {
-				fixtureTeardown()
-			})
-
 			return client, space, filesystem, filesystemOpts
 		}
 	}
@@ -130,8 +127,26 @@ func setupNFSFilesystem(
 	space, err := client.CreateNFSSpace(context.Background(), spaceCreateOpts)
 	require.NoErrorf(t, err, "Error creating NFS Space: %v", err)
 
+	t.Cleanup(func() {
+		if err := client.DeleteNFSSpace(context.Background(), space.ID); err != nil {
+			t.Errorf("Error deleting NFS Space: %v", err)
+		}
+	})
+
 	filesystem, err := client.CreateNFSFilesystem(context.Background(), space.ID, createOpts)
 	require.NoErrorf(t, err, "Error creating NFS Filesystem: %v", err)
+
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+		defer cancel()
+
+		if err := client.DeleteNFSFilesystem(context.Background(), space.ID, filesystem.ID); err != nil {
+			t.Errorf("Error deleting NFS Filesystem: %v", err)
+		}
+
+		err := waitForNFSFilesystemDeleted(ctx, client, space.ID)
+		require.NoErrorf(t, err, "Error waiting for NFS Filesystem to be deleted: %v", err)
+	})
 
 	// Wait for NFS Filesystem status to be 'active' to read the details (if needed)
 	if requireActive {
@@ -144,24 +159,6 @@ func setupNFSFilesystem(
 		)
 		require.NoErrorf(t, err, "Failed to wait for Filesystem status to be active: %s", err)
 	}
-
-	t.Cleanup(func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
-		defer cancel()
-
-		if err = client.DeleteNFSFilesystem(context.Background(), space.ID, filesystem.ID); err != nil {
-			t.Errorf("Error deleting NFS Filesystem: %v", err)
-		}
-
-		err = waitForNFSFilesystemDeleted(ctx, client, space.ID)
-		require.NoErrorf(t, err, "Error waiting for NFS Filesystem to be deleted: %v", err)
-
-		if err = client.DeleteNFSSpace(context.Background(), space.ID); err != nil {
-			t.Errorf("Error deleting NFS Space: %v", err)
-		}
-
-		fixtureTeardown()
-	})
 
 	return client, space, filesystem, createOpts
 }
