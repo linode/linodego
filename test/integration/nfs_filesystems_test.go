@@ -77,7 +77,7 @@ func findExistingNFSFilesystem(
 		require.NoErrorf(t, err, "Error listing NFS Filesystems in Space %d: %v", space.ID, err)
 
 		for _, fs := range filesystems {
-			if fs.Status != linodego.NFSFilesystemStatusActive || fs.MaxCapacityBytes == 0 || fs.MaxFileCount == linodego.Pointer(int64(0)) {
+			if fs.Status != linodego.NFSFilesystemStatusActive {
 				continue
 			}
 
@@ -473,7 +473,7 @@ func TestNFSFilesystem_UpdateCustomQuota(t *testing.T) {
 	// Find existing root quota
 	var rootQuota *linodego.NFSQuota
 	for _, quota := range quotas {
-		if quota.IsRoot && quota.MaxCapacityBytes != nil {
+		if quota.IsRoot {
 			rootQuota = &quota
 			break
 		}

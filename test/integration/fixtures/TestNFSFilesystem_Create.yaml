@@ -471,7 +471,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:19:06 GMT
+      - Tue, 01 Dec 2026 11:37:16 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -497,7 +497,7 @@ interactions:
     code: 200
     duration: ""
 - request:
-    body: '{"label":"go-test-nfs-space-01d72j5wer9z","description":"Test description","tags":["testing"]}'
+    body: '{"label":"go-test-nfs-space-9n4q02v60gcy","description":"Test description","tags":["testing"]}'
     form: {}
     headers:
       Accept:
@@ -509,7 +509,7 @@ interactions:
     url: https://api.linode.com/v4beta/nfs/spaces
     method: POST
   response:
-    body: '{"id": 548, "label": "go-test-nfs-space-01d72j5wer9z", "description": "Test
+    body: '{"id": 604, "label": "go-test-nfs-space-9n4q02v60gcy", "description": "Test
       description", "status": "active", "max_capacity_bytes": 1000000000000000, "used_capacity_bytes":
       0, "tags": ["testing"], "created": "2018-01-02T03:04:05", "updated": "2018-01-02T03:04:05"}'
     headers:
@@ -536,7 +536,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:19:06 GMT
+      - Tue, 01 Dec 2026 11:37:16 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -560,7 +560,7 @@ interactions:
     code: 200
     duration: ""
 - request:
-    body: '{"label":"go-test-nfs-filesystem-40xh00msr33j","region":"us-rno-1","max_capacity_bytes":1099511627776,"max_file_count":1500,"protocol_versions":["nfsv4"],"tags":["testing"]}'
+    body: '{"label":"go-test-nfs-filesystem-84p87iml7m1s","region":"us-rno-1","max_capacity_bytes":1099511627776,"max_file_count":1500,"protocol_versions":["nfsv4"],"tags":["testing"]}'
     form: {}
     headers:
       Accept:
@@ -569,10 +569,10 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/548/filesystems
+    url: https://api.linode.com/v4beta/nfs/spaces/604/filesystems
     method: POST
   response:
-    body: '{"id": 1219, "space_id": 548, "label": "go-test-nfs-filesystem-40xh00msr33j",
+    body: '{"id": 1271, "space_id": 604, "label": "go-test-nfs-filesystem-84p87iml7m1s",
       "region": "us-rno-1", "protocol_versions": ["nfsv4"], "status": "creating",
       "mount_target_fqdn": null, "mount_target_ips": [], "max_capacity_bytes": null,
       "max_file_count": null, "stats": {"used_capacity_bytes": null, "used_file_count":
@@ -602,7 +602,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:19:06 GMT
+      - Tue, 01 Dec 2026 11:37:16 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -635,7 +635,7 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/548/filesystems/1219
+    url: https://api.linode.com/v4beta/nfs/spaces/604/filesystems/1271
     method: DELETE
   response:
     body: '{}'
@@ -663,7 +663,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:19:07 GMT
+      - Tue, 01 Dec 2026 11:37:17 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -696,10 +696,15 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/548/filesystems?page=1
+    url: https://api.linode.com/v4beta/nfs/spaces/604/filesystems?page=1
     method: GET
   response:
-    body: '{"data": [], "page": 1, "pages": 1, "results": 0}'
+    body: '{"data": [{"id": 1271, "space_id": 604, "label": "go-test-nfs-filesystem-84p87iml7m1s",
+      "region": "us-rno-1", "protocol_versions": ["nfsv4"], "status": "deleting",
+      "mount_target_fqdn": null, "mount_target_ips": [], "max_capacity_bytes": null,
+      "max_file_count": null, "tags": ["testing"], "source_snapshot_id": null, "created":
+      "2018-01-02T03:04:05", "updated": "2018-01-02T03:04:05"}], "page": 1, "pages":
+      1, "results": 1}'
     headers:
       Access-Control-Allow-Credentials:
       - "true"
@@ -718,13 +723,13 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - "49"
+      - "422"
       Content-Security-Policy:
       - default-src 'none'
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:19:13 GMT
+      - Tue, 01 Dec 2026 11:37:23 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -758,7 +763,69 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/548
+    url: https://api.linode.com/v4beta/nfs/spaces/604/filesystems?page=1
+    method: GET
+  response:
+    body: '{"data": [], "page": 1, "pages": 1, "results": 0}'
+    headers:
+      Access-Control-Allow-Credentials:
+      - "true"
+      Access-Control-Allow-Headers:
+      - Authorization, Origin, X-Requested-With, Content-Type, Accept, X-Filter
+      Access-Control-Allow-Methods:
+      - HEAD, GET, OPTIONS, POST, PUT, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Status
+      Akamai-Internal-Account:
+      - '*'
+      Cache-Control:
+      - max-age=0, no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - "49"
+      Content-Security-Policy:
+      - default-src 'none'
+      Content-Type:
+      - application/json
+      Expires:
+      - Tue, 01 Dec 2026 11:37:28 GMT
+      Pragma:
+      - no-cache
+      Strict-Transport-Security:
+      - max-age=31536000
+      Vary:
+      - Authorization, X-Filter
+      - Authorization, X-Filter
+      X-Accepted-Oauth-Scopes:
+      - nfs:read_only
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      - DENY
+      X-Oauth-Scopes:
+      - '*'
+      X-Ratelimit-Limit:
+      - "1840"
+      X-Xss-Protection:
+      - 1; mode=block
+    status: 200 OK
+    code: 200
+    duration: ""
+- request:
+    body: ""
+    form: {}
+    headers:
+      Accept:
+      - application/json
+      Content-Type:
+      - application/json
+      User-Agent:
+      - linodego/dev https://github.com/linode/linodego
+    url: https://api.linode.com/v4beta/nfs/spaces/604
     method: DELETE
   response:
     body: '{}'
@@ -786,7 +853,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:19:13 GMT
+      - Tue, 01 Dec 2026 11:37:28 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:

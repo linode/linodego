@@ -471,7 +471,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:20:48 GMT
+      - Tue, 01 Dec 2026 11:39:20 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -497,7 +497,7 @@ interactions:
     code: 200
     duration: ""
 - request:
-    body: '{"label":"go-test-nfs-space-5m6j2y2ab8i0","description":"Test description","tags":["testing"]}'
+    body: '{"label":"go-test-nfs-space-dy3s0ol2m558","description":"Test description","tags":["testing"]}'
     form: {}
     headers:
       Accept:
@@ -509,7 +509,7 @@ interactions:
     url: https://api.linode.com/v4beta/nfs/spaces
     method: POST
   response:
-    body: '{"id": 553, "label": "go-test-nfs-space-5m6j2y2ab8i0", "description": "Test
+    body: '{"id": 609, "label": "go-test-nfs-space-dy3s0ol2m558", "description": "Test
       description", "status": "active", "max_capacity_bytes": 1000000000000000, "used_capacity_bytes":
       0, "tags": ["testing"], "created": "2018-01-02T03:04:05", "updated": "2018-01-02T03:04:05"}'
     headers:
@@ -536,7 +536,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:20:48 GMT
+      - Tue, 01 Dec 2026 11:39:20 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -560,7 +560,7 @@ interactions:
     code: 200
     duration: ""
 - request:
-    body: '{"label":"go-test-nfs-filesystem-3s765f35zfbj","region":"us-rno-1","max_capacity_bytes":1099511627776,"max_file_count":1500,"protocol_versions":["nfsv4"],"tags":["testing"]}'
+    body: '{"label":"go-test-nfs-filesystem-3870via2mpe4","region":"us-rno-1","max_capacity_bytes":1099511627776,"max_file_count":1500,"protocol_versions":["nfsv4"],"tags":["testing"]}'
     form: {}
     headers:
       Accept:
@@ -569,10 +569,10 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/553/filesystems
+    url: https://api.linode.com/v4beta/nfs/spaces/609/filesystems
     method: POST
   response:
-    body: '{"id": 1224, "space_id": 553, "label": "go-test-nfs-filesystem-3s765f35zfbj",
+    body: '{"id": 1276, "space_id": 609, "label": "go-test-nfs-filesystem-3870via2mpe4",
       "region": "us-rno-1", "protocol_versions": ["nfsv4"], "status": "creating",
       "mount_target_fqdn": null, "mount_target_ips": [], "max_capacity_bytes": null,
       "max_file_count": null, "stats": {"used_capacity_bytes": null, "used_file_count":
@@ -602,7 +602,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:20:48 GMT
+      - Tue, 01 Dec 2026 11:39:21 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -635,10 +635,10 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/553/filesystems/1224/access-policy
+    url: https://api.linode.com/v4beta/nfs/spaces/609/filesystems/1276/access-policy
     method: PUT
   response:
-    body: '{"filesystem_id": 1224, "label": "go-test-nfs-filesystem-3s765f35zfbj",
+    body: '{"filesystem_id": 1276, "label": "go-test-nfs-filesystem-3870via2mpe4",
       "enabled": false, "inherit": false, "protocols": ["nfsv4"], "linode_acl": [],
       "squash_policy": "root_squash", "status": "updating", "created": "2018-01-02T03:04:05",
       "updated": null}'
@@ -666,7 +666,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:20:49 GMT
+      - Tue, 01 Dec 2026 11:39:21 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -699,10 +699,10 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/553/filesystems/1224/access-policy
+    url: https://api.linode.com/v4beta/nfs/spaces/609/filesystems/1276/access-policy
     method: GET
   response:
-    body: '{"filesystem_id": 1224, "label": "go-test-nfs-filesystem-3s765f35zfbj",
+    body: '{"filesystem_id": 1276, "label": "go-test-nfs-filesystem-3870via2mpe4",
       "enabled": false, "inherit": false, "protocols": ["nfsv4"], "linode_acl": [],
       "squash_policy": "root_squash", "status": "updating", "created": "2018-01-02T03:04:05",
       "updated": "2018-01-02T03:04:05"}'
@@ -730,7 +730,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:21:04 GMT
+      - Tue, 01 Dec 2026 11:39:36 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -764,10 +764,10 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/553/filesystems/1224/access-policy
+    url: https://api.linode.com/v4beta/nfs/spaces/609/filesystems/1276/access-policy
     method: GET
   response:
-    body: '{"filesystem_id": 1224, "label": "go-test-nfs-filesystem-3s765f35zfbj",
+    body: '{"filesystem_id": 1276, "label": "go-test-nfs-filesystem-3870via2mpe4",
       "enabled": false, "inherit": false, "protocols": ["nfsv4"], "linode_acl": [],
       "squash_policy": "root_squash", "status": "active", "created": "2018-01-02T03:04:05",
       "updated": null}'
@@ -795,7 +795,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:21:19 GMT
+      - Tue, 01 Dec 2026 11:39:51 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -829,10 +829,10 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/553/filesystems/1224/access-policy
+    url: https://api.linode.com/v4beta/nfs/spaces/609/filesystems/1276/access-policy
     method: GET
   response:
-    body: '{"filesystem_id": 1224, "label": "go-test-nfs-filesystem-3s765f35zfbj",
+    body: '{"filesystem_id": 1276, "label": "go-test-nfs-filesystem-3870via2mpe4",
       "enabled": false, "inherit": false, "protocols": ["nfsv4"], "linode_acl": [],
       "squash_policy": "root_squash", "status": "active", "created": "2018-01-02T03:04:05",
       "updated": null}'
@@ -860,7 +860,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:21:20 GMT
+      - Tue, 01 Dec 2026 11:39:51 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -894,7 +894,7 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/553/filesystems/1224
+    url: https://api.linode.com/v4beta/nfs/spaces/609/filesystems/1276
     method: DELETE
   response:
     body: '{}'
@@ -922,7 +922,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:21:22 GMT
+      - Tue, 01 Dec 2026 11:39:54 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -955,21 +955,21 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/553/filesystems?page=1
+    url: https://api.linode.com/v4beta/nfs/spaces/609/filesystems?page=1
     method: GET
   response:
-    body: '{"data": [{"id": 1224, "space_id": 553, "label": "go-test-nfs-filesystem-3s765f35zfbj",
+    body: '{"data": [{"id": 1276, "space_id": 609, "label": "go-test-nfs-filesystem-3870via2mpe4",
       "region": "us-rno-1", "protocol_versions": ["nfsv4"], "status": "deleting",
-      "mount_target_fqdn": "go-test-nfs-space-5m6j2y2ab8i0-229.nfs.us-rno-1.linode.com:/go-test-nfs-filesystem-3s765f35zfbj-4c8",
-      "mount_target_ips": ["[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8",
-      "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8", "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8",
-      "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8", "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8",
-      "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8", "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8",
-      "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8", "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8",
-      "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8", "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8",
-      "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8", "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8",
-      "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8", "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8",
-      "[1234::5678]:/go-test-nfs-filesystem-3s765f35zfbj-4c8"], "max_capacity_bytes":
+      "mount_target_fqdn": "go-test-nfs-space-dy3s0ol2m558-261.nfs.us-rno-1.linode.com:/go-test-nfs-filesystem-3870via2mpe4-4fc",
+      "mount_target_ips": ["[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc",
+      "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc", "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc",
+      "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc", "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc",
+      "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc", "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc",
+      "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc", "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc",
+      "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc", "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc",
+      "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc", "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc",
+      "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc", "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc",
+      "[1234::5678]:/go-test-nfs-filesystem-3870via2mpe4-4fc"], "max_capacity_bytes":
       1099511627776, "max_file_count": 1500, "tags": ["testing"], "source_snapshot_id":
       null, "created": "2018-01-02T03:04:05", "updated": "2018-01-02T03:04:05"}],
       "page": 1, "pages": 1, "results": 1}'
@@ -995,7 +995,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:21:28 GMT
+      - Tue, 01 Dec 2026 11:39:59 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -1030,7 +1030,7 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/553/filesystems?page=1
+    url: https://api.linode.com/v4beta/nfs/spaces/609/filesystems?page=1
     method: GET
   response:
     body: '{"data": [], "page": 1, "pages": 1, "results": 0}'
@@ -1058,7 +1058,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:21:33 GMT
+      - Tue, 01 Dec 2026 11:40:04 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
@@ -1092,7 +1092,7 @@ interactions:
       - application/json
       User-Agent:
       - linodego/dev https://github.com/linode/linodego
-    url: https://api.linode.com/v4beta/nfs/spaces/553
+    url: https://api.linode.com/v4beta/nfs/spaces/609
     method: DELETE
   response:
     body: '{}'
@@ -1120,7 +1120,7 @@ interactions:
       Content-Type:
       - application/json
       Expires:
-      - Wed, 25 Nov 2026 13:21:33 GMT
+      - Tue, 01 Dec 2026 11:40:04 GMT
       Pragma:
       - no-cache
       Strict-Transport-Security:
