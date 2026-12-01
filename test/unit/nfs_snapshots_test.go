@@ -2,6 +2,8 @@ package unit
 
 import (
 	"context"
+	"io"
+	"net/http"
 	"testing"
 	"time"
 
@@ -53,10 +55,9 @@ func TestNFSSnapshot_Create(t *testing.T) {
 
 	client := createMockClient(t)
 	opts := linodego.NFSSnapshotCreateOptions{
-		Label:      "training-data-clone",
-		Expiration: new("30d"),
-		Locked:     new(false),
-		Tags:       nil,
+		Label:  "training-data-clone",
+		Expiry: new("30d"),
+		Locked: new(false),
 	}
 
 	httpmock.RegisterRegexpResponder(
@@ -71,25 +72,31 @@ func TestNFSSnapshot_Create(t *testing.T) {
 }
 
 func TestNFSSnapshot_Update(t *testing.T) {
-	fixtureData, err := fixtures.GetFixture("nfs_snapshot")
+	fixtureData, err := fixtures.GetFixture("nfs_snapshot_expiry_cleared")
 	require.NoError(t, err)
 
 	client := createMockClient(t)
+	var expiry *string
 	opts := linodego.NFSSnapshotUpdateOptions{
-		Expiration: new("30d"),
-		Locked:     new(false),
-		Tags:       new([]string{"tag1", "tag2"}),
+		Expiry: &expiry,
+		Locked: new(false),
 	}
 
 	httpmock.RegisterRegexpResponder(
 		"PUT",
 		mockRequestURL(t, "nfs/spaces/123/filesystems/456/snapshots/789"),
-		mockRequestBodyValidate(t, opts, fixtureData),
+		func(request *http.Request) (*http.Response, error) {
+			body, err := io.ReadAll(request.Body)
+			require.NoError(t, err)
+			assert.JSONEq(t, `{"expiry":null,"locked":false}`, string(body))
+			return httpmock.NewJsonResponse(http.StatusOK, fixtureData)
+		},
 	)
 
 	snapshot, err := client.UpdateNFSSnapshot(context.Background(), 123, 456, 789, opts)
 	require.NoError(t, err)
-	assertNFSSnapshot(t, snapshot)
+	require.NotNil(t, snapshot)
+	assert.Nil(t, snapshot.Expiry)
 }
 
 func TestNFSSnapshot_Delete(t *testing.T) {
@@ -109,7 +116,6 @@ func TestNFSSnapshot_Clone(t *testing.T) {
 	client := createMockClient(t)
 	opts := linodego.NFSSnapshotCloneOptions{
 		Label:   "training-data-clone",
-		Region:  "us-east",
 		SpaceID: new(123),
 		SizeGib: new(10),
 		Tags:    new([]string{"tag1", "tag2"}),
@@ -142,12 +148,11 @@ func assertNFSSnapshot(t *testing.T, snapshot *linodego.NFSSnapshot) {
 	assert.Nil(t, snapshot.PolicyID)
 	assert.Equal(t, int64(5368709120), snapshot.SizeBytes)
 	assert.Equal(t, int64(10737418240), snapshot.AggregatedSizeBytes)
-	assert.Nil(t, snapshot.Tags)
 	if assert.NotNil(t, snapshot.Created) {
 		assert.Equal(t, "2026-05-01T14:00:00Z", snapshot.Created.Format(time.RFC3339))
 	}
-	if assert.NotNil(t, snapshot.Expiration) {
-		assert.Equal(t, "2026-05-31T14:00:00Z", snapshot.Expiration.Format(time.RFC3339))
+	if assert.NotNil(t, snapshot.Expiry) {
+		assert.Equal(t, "2026-05-31T14:00:00Z", snapshot.Expiry.Format(time.RFC3339))
 	}
 }
 
@@ -172,5 +177,8 @@ func assertNFSSnapshotClone(t *testing.T, filesystem *linodego.NFSFilesystem) {
 	assert.Equal(t, []string{"tag1", "tag2"}, filesystem.Tags)
 	if assert.NotNil(t, filesystem.Created) {
 		assert.Equal(t, "2026-05-01T14:00:00Z", filesystem.Created.Format(time.RFC3339))
+	}
+	if assert.NotNil(t, filesystem.Updated) {
+		assert.Equal(t, "2026-05-01T14:00:00Z", filesystem.Updated.Format(time.RFC3339))
 	}
 }

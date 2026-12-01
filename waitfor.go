@@ -346,7 +346,7 @@ func (client Client) WaitForNFSSnapshotStatus(
 				return snapshot, true, nil
 			}
 
-			if snapshot.Status == NFSSnapshotStatusError {
+			if snapshot.Status == NFSSnapshotStatusFailed {
 				return snapshot, false, fmt.Errorf(
 					"NFS Snapshot %d reached status %s while waiting for status %s",
 					snapshotID,

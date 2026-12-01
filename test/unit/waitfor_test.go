@@ -57,7 +57,7 @@ func TestWaitForVolumeStatusSuccess(t *testing.T) {
 	}
 }
 
-func TestWaitForNFSSnapshotStatusError(t *testing.T) {
+func TestWaitForNFSSnapshotStatusFailed(t *testing.T) {
 	client := createMockClient(t)
 	client.SetPollDelay(time.Millisecond)
 
@@ -67,7 +67,7 @@ func TestWaitForNFSSnapshotStatusError(t *testing.T) {
 			polls++
 			return httpmock.NewJsonResponse(http.StatusOK, linodego.NFSSnapshot{
 				ID:     789,
-				Status: linodego.NFSSnapshotStatusError,
+				Status: linodego.NFSSnapshotStatusFailed,
 			})
 		})
 
@@ -78,7 +78,7 @@ func TestWaitForNFSSnapshotStatusError(t *testing.T) {
 		789,
 		linodego.NFSSnapshotStatusActive,
 	)
-	if err == nil || err.Error() != "NFS Snapshot 789 reached status error while waiting for status active" {
+	if err == nil || err.Error() != "NFS Snapshot 789 reached status failed while waiting for status active" {
 		t.Fatalf("expected snapshot error status, got %v", err)
 	}
 

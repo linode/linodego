@@ -13,9 +13,8 @@ type NFSSnapshotStatus string
 const (
 	NFSSnapshotStatusCreating NFSSnapshotStatus = "creating"
 	NFSSnapshotStatusActive   NFSSnapshotStatus = "active"
-	NFSSnapshotStatusUpdating NFSSnapshotStatus = "updating"
 	NFSSnapshotStatusDeleting NFSSnapshotStatus = "deleting"
-	NFSSnapshotStatusError    NFSSnapshotStatus = "error"
+	NFSSnapshotStatusFailed   NFSSnapshotStatus = "failed"
 )
 
 type NFSSnapshotSource string
@@ -32,31 +31,27 @@ type NFSSnapshot struct {
 	Label               string            `json:"label"`
 	Status              NFSSnapshotStatus `json:"status"`
 	Created             *time.Time        `json:"-"`
-	Expiration          *time.Time        `json:"-"`
+	Expiry              *time.Time        `json:"-"`
 	Locked              bool              `json:"locked"`
 	Source              NFSSnapshotSource `json:"source"`
 	PolicyID            *int              `json:"policy_id"`
 	SizeBytes           int64             `json:"size_bytes"`
 	AggregatedSizeBytes int64             `json:"aggregated_size_bytes"`
-	Tags                []string          `json:"tags"`
 }
 
 type NFSSnapshotCreateOptions struct {
-	Label      string    `json:"label"`
-	Expiration *string   `json:"expiration,omitzero"`
-	Locked     *bool     `json:"locked,omitzero"`
-	Tags       *[]string `json:"tags,omitzero"`
+	Label  string  `json:"label"`
+	Expiry *string `json:"expiry,omitzero"`
+	Locked *bool   `json:"locked,omitzero"`
 }
 
 type NFSSnapshotUpdateOptions struct {
-	Expiration *string   `json:"expiration,omitzero"`
-	Locked     *bool     `json:"locked,omitzero"`
-	Tags       *[]string `json:"tags,omitzero"`
+	Expiry **string `json:"expiry,omitzero"`
+	Locked *bool    `json:"locked,omitzero"`
 }
 
 type NFSSnapshotCloneOptions struct {
 	Label   string    `json:"label"`
-	Region  string    `json:"region"`
 	SpaceID *int      `json:"space_id,omitzero"`
 	SizeGib *int      `json:"size_gib,omitzero"`
 	Tags    *[]string `json:"tags,omitzero"`
@@ -68,8 +63,8 @@ func (n *NFSSnapshot) UnmarshalJSON(b []byte) error {
 	p := struct {
 		*Mask
 
-		Created    *parseabletime.ParseableTime `json:"created"`
-		Expiration *parseabletime.ParseableTime `json:"expiration"`
+		Created *parseabletime.ParseableTime `json:"created"`
+		Expiry  *parseabletime.ParseableTime `json:"expiry"`
 	}{
 		Mask: (*Mask)(n),
 	}
@@ -79,7 +74,7 @@ func (n *NFSSnapshot) UnmarshalJSON(b []byte) error {
 	}
 
 	n.Created = (*time.Time)(p.Created)
-	n.Expiration = (*time.Time)(p.Expiration)
+	n.Expiry = (*time.Time)(p.Expiry)
 
 	return nil
 }

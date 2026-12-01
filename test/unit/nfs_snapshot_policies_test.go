@@ -3,6 +3,7 @@ package unit
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/jarcoal/httpmock"
 	"github.com/linode/linodego/v2"
@@ -30,9 +31,19 @@ func TestNFSSnapshotPolicy_Upsert(t *testing.T) {
 	require.NoError(t, err)
 
 	opts := linodego.NFSSnapshotPolicyUpdateOptions{
-		Enabled:    new(false),
-		NamePrefix: "training-data-clone",
-		Schedules:  &[]linodego.NFSSnapshotScheduleEntry{},
+		Enabled: new(false),
+		Prefix:  new("training-data-clone"),
+		Schedules: &[]linodego.NFSSnapshotScheduleEntry{
+			{
+				Frequency: linodego.NFSSnapshotFrequencyHourly,
+				Keep:      "24h",
+				StartAt:   new(time.Date(2026, time.May, 1, 14, 0, 0, 0, time.UTC)),
+			},
+			{
+				Frequency: linodego.NFSSnapshotFrequencyDaily,
+				Keep:      "7d",
+			},
+		},
 	}
 
 	client := createMockClient(t)
@@ -61,17 +72,18 @@ func assertNFSSnapshotPolicy(t *testing.T, snapshotPolicy *linodego.NFSSnapshotP
 	require.NotNil(t, snapshotPolicy)
 
 	assert.Equal(t, 456, snapshotPolicy.FilesystemID)
+	assert.Equal(t, linodego.NFSSnapshotPolicyStatusActive, snapshotPolicy.Status)
 	assert.True(t, snapshotPolicy.Enabled)
 	require.Len(t, snapshotPolicy.Schedules, 2)
+	startAt := time.Date(2026, time.May, 1, 14, 0, 0, 0, time.UTC)
 	assert.Equal(t, linodego.NFSSnapshotScheduleEntry{
 		Frequency: linodego.NFSSnapshotFrequencyHourly,
-		Minute:    new(0),
-		Retain:    24,
+		Keep:      "24h",
+		StartAt:   &startAt,
 	}, snapshotPolicy.Schedules[0])
 	assert.Equal(t, linodego.NFSSnapshotScheduleEntry{
 		Frequency: linodego.NFSSnapshotFrequencyDaily,
-		Hour:      new(2),
-		Retain:    7,
+		Keep:      "7d",
 	}, snapshotPolicy.Schedules[1])
-	assert.Equal(t, "auto", snapshotPolicy.NamePrefix)
+	assert.Equal(t, "auto", snapshotPolicy.Prefix)
 }

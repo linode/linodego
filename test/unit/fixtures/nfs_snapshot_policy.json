@@ -1,17 +1,18 @@
 {
    "filesystem_id": 456,
+   "status": "active",
    "enabled": true,
-   "name_prefix": "auto",
+   "prefix": "auto",
    "schedules": [
      {
-       "frequency": "hourly",
-       "minute": 0,
-       "retain": 24
+       "frequency": "1h",
+       "keep": "24h",
+       "start_at": "2026-05-01T14:00:00Z"
      },
      {
-       "frequency": "daily",
-       "hour": 2,
-       "retain": 7
+       "frequency": "1d",
+       "keep": "7d",
+       "start_at": null
      }
    ]
  }
