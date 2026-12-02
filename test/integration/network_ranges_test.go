@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
-	. "github.com/linode/linodego/v2"
+	. "github.com/linode/linodego/v3"
 )
 
 var testIPv6RangeCreateOptions = IPv6RangeCreateOptions{

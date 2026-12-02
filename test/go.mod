@@ -1,11 +1,11 @@
-module github.com/linode/linodego/v2/test
+module github.com/linode/linodego/v3/test
 
 require (
 	github.com/dnaeon/go-vcr v1.2.0
 	github.com/google/go-cmp v0.7.0
 	github.com/jarcoal/httpmock v1.4.2
 	github.com/linode/linodego/k8s v0.0.0-00010101000000-000000000000
-	github.com/linode/linodego/v2 v2.0.0
+	github.com/linode/linodego/v3 v3.0.0
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/exp v0.0.0-20241217172543-b2144cdd0a67
 	golang.org/x/net v0.63.0
@@ -66,6 +66,6 @@ require (
 
 go 1.26.0
 
-replace github.com/linode/linodego/v2 => ../
+replace github.com/linode/linodego/v3 => ../
 
 replace github.com/linode/linodego/k8s => ../k8s
