@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 )
 
 func TestAccountEvents_List_smoke(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 )
 
 func TestUserGrants_Update(t *testing.T) {
