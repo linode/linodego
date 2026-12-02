@@ -10,7 +10,7 @@ require (
 	golang.org/x/exp v0.0.0-20241217172543-b2144cdd0a67
 	golang.org/x/net v0.63.0
 	golang.org/x/oauth2 v0.38.0
-	k8s.io/client-go v0.37.1
+	k8s.io/client-go v0.37.3
 )
 
 require (
