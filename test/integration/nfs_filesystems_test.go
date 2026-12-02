@@ -23,7 +23,7 @@ func setNFSFilesystemCreateOptions(t *testing.T, client *linodego.Client) linode
 			linodego.CapabilityVPCs, linodego.CapabilityVPCDualStack, linodego.CapabilityNFSStorage,
 		})[0],
 		MaxCapacityBytes: linodego.Pointer(int64(1099511627776)),
-		MaxFileCount:     linodego.Pointer(int64(1500)),
+		MaxFileCount:     linodego.DoublePointer(int64(1500)),
 		ProtocolVersions: linodego.Pointer([]linodego.NFSProtocolVersion{linodego.NFSProtocolVersionV4}),
 		Tags:             linodego.Pointer([]string{"testing"}),
 	}
@@ -85,9 +85,12 @@ func findExistingNFSFilesystem(
 				Label:            fs.Label,
 				Region:           fs.Region,
 				MaxCapacityBytes: &fs.MaxCapacityBytes,
-				MaxFileCount:     fs.MaxFileCount,
 				ProtocolVersions: &fs.ProtocolVersions,
 				Tags:             &fs.Tags,
+			}
+
+			if fs.MaxFileCount != nil {
+				filesystemOpts.MaxFileCount = linodego.Pointer(fs.MaxFileCount)
 			}
 
 			return &space, &fs, filesystemOpts, true
@@ -214,7 +217,7 @@ func verifyNFSFilesystemDetails(t *testing.T, filesystem *linodego.NFSFilesystem
 	require.NotNil(t, createOpts.MaxCapacityBytes)
 	require.NotNil(t, createOpts.MaxFileCount)
 	assert.Equal(t, *createOpts.MaxCapacityBytes, filesystem.MaxCapacityBytes)
-	assert.Equal(t, *createOpts.MaxFileCount, *filesystem.MaxFileCount)
+	assert.Equal(t, *createOpts.MaxFileCount, filesystem.MaxFileCount)
 	assert.NotEmpty(t, filesystem.MountTargetIPs)
 	assert.NotNil(t, filesystem.MountTargetFQDN)
 	assert.NotNil(t, filesystem.Stats)
@@ -283,6 +286,9 @@ func TestNFSFilesystem_List(t *testing.T) {
 func TestNFSFilesystem_Update(t *testing.T) {
 	client, space, filesystem, createOpts := setupNFSFilesystem(t, "fixtures/TestNFSFilesystem_Update", false, true)
 
+	filesystem, err := client.GetNFSFilesystemInSpace(context.Background(), space.ID, filesystem.ID)
+	require.NoErrorf(t, err, "Error retrieving NFS Filesystem in Space: %v", err)
+
 	updateOpts := filesystem.GetUpdateOptions()
 	updateOpts.Label = linodego.Pointer(filesystem.Label + "-updated")
 	updateOpts.Tags = linodego.Pointer([]string{"updated"})
@@ -297,7 +303,7 @@ func TestNFSFilesystem_Update(t *testing.T) {
 		Region:           createOpts.Region,
 		Tags:             updateOpts.Tags,
 		MaxCapacityBytes: updateOpts.MaxCapacityBytes,
-		MaxFileCount:     *updateOpts.MaxFileCount,
+		MaxFileCount:     updateOpts.MaxFileCount,
 	}
 	verifyNFSFilesystemBasics(t, space, filesystemUpdate, verifyOpts)
 	verifyNFSFilesystemDetails(t, filesystemUpdate, verifyOpts)

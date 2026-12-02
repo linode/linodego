@@ -116,6 +116,25 @@ func TestNFSFilesystem_Delete(t *testing.T) {
 	assert.NoError(t, base.Client.DeleteNFSFilesystem(context.Background(), 123, 456))
 }
 
+func TestNFSFilesystem_GetOptions(t *testing.T) {
+	maxFileCount := int64(1500)
+	filesystem := linodego.NFSFilesystem{MaxFileCount: &maxFileCount}
+
+	createOpts := filesystem.GetCreateOptions()
+	if assert.NotNil(t, createOpts.MaxFileCount) {
+		assert.Same(t, &maxFileCount, *createOpts.MaxFileCount)
+	}
+
+	updateOpts := filesystem.GetUpdateOptions()
+	if assert.NotNil(t, updateOpts.MaxFileCount) {
+		assert.Same(t, &maxFileCount, *updateOpts.MaxFileCount)
+	}
+
+	filesystem.MaxFileCount = nil
+	assert.Nil(t, filesystem.GetCreateOptions().MaxFileCount)
+	assert.Nil(t, filesystem.GetUpdateOptions().MaxFileCount)
+}
+
 func assertNFSFilesystem(t *testing.T, filesystem *linodego.NFSFilesystem) {
 	t.Helper()
 	if !assert.NotNil(t, filesystem) {
