@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/dnaeon/go-vcr/recorder"
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 )
 
 func TestDatabase_MySQL_Suite(t *testing.T) {
