@@ -23,7 +23,7 @@ func setNFSFilesystemCreateOptions(t *testing.T, client *linodego.Client) linode
 			linodego.CapabilityVPCs, linodego.CapabilityVPCDualStack, linodego.CapabilityNFSStorage,
 		})[0],
 		MaxCapacityBytes: linodego.Pointer(int64(1099511627776)),
-		MaxFileCount:     linodego.Pointer(int64(1500)),
+		MaxFileCount:     linodego.DoublePointer(int64(1500)),
 		ProtocolVersions: linodego.Pointer([]linodego.NFSProtocolVersion{linodego.NFSProtocolVersionV4}),
 		Tags:             linodego.Pointer([]string{"testing"}),
 	}
@@ -77,7 +77,7 @@ func findExistingNFSFilesystem(
 		require.NoErrorf(t, err, "Error listing NFS Filesystems in Space %d: %v", space.ID, err)
 
 		for _, fs := range filesystems {
-			if fs.Status != linodego.NFSFilesystemStatusActive || fs.MaxCapacityBytes == 0 || fs.MaxFileCount == 0 {
+			if fs.Status != linodego.NFSFilesystemStatusActive {
 				continue
 			}
 
@@ -85,9 +85,12 @@ func findExistingNFSFilesystem(
 				Label:            fs.Label,
 				Region:           fs.Region,
 				MaxCapacityBytes: &fs.MaxCapacityBytes,
-				MaxFileCount:     &fs.MaxFileCount,
 				ProtocolVersions: &fs.ProtocolVersions,
 				Tags:             &fs.Tags,
+			}
+
+			if fs.MaxFileCount != nil {
+				filesystemOpts.MaxFileCount = linodego.Pointer(fs.MaxFileCount)
 			}
 
 			return &space, &fs, filesystemOpts, true
@@ -106,16 +109,13 @@ func setupNFSFilesystem(
 ) (*linodego.Client, *linodego.NFSSpace, *linodego.NFSFilesystem, linodego.NFSFilesystemCreateOptions) {
 	t.Helper()
 	client, fixtureTeardown := createTestClient(t, fixtureYaml)
+	t.Cleanup(fixtureTeardown)
 
 	// To avoid creating a new filesystem for every test run, especially when quotas are created
 	if findExisting {
 		space, filesystem, filesystemOpts, found := findExistingNFSFilesystem(t, client)
 
 		if found {
-			t.Cleanup(func() {
-				fixtureTeardown()
-			})
-
 			return client, space, filesystem, filesystemOpts
 		}
 	}
@@ -130,8 +130,26 @@ func setupNFSFilesystem(
 	space, err := client.CreateNFSSpace(context.Background(), spaceCreateOpts)
 	require.NoErrorf(t, err, "Error creating NFS Space: %v", err)
 
+	t.Cleanup(func() {
+		if err := client.DeleteNFSSpace(context.Background(), space.ID); err != nil {
+			t.Errorf("Error deleting NFS Space: %v", err)
+		}
+	})
+
 	filesystem, err := client.CreateNFSFilesystem(context.Background(), space.ID, createOpts)
 	require.NoErrorf(t, err, "Error creating NFS Filesystem: %v", err)
+
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+		defer cancel()
+
+		if err := client.DeleteNFSFilesystem(context.Background(), space.ID, filesystem.ID); err != nil {
+			t.Errorf("Error deleting NFS Filesystem: %v", err)
+		}
+
+		err := waitForNFSFilesystemDeleted(ctx, client, space.ID)
+		require.NoErrorf(t, err, "Error waiting for NFS Filesystem to be deleted: %v", err)
+	})
 
 	// Wait for NFS Filesystem status to be 'active' to read the details (if needed)
 	if requireActive {
@@ -144,24 +162,6 @@ func setupNFSFilesystem(
 		)
 		require.NoErrorf(t, err, "Failed to wait for Filesystem status to be active: %s", err)
 	}
-
-	t.Cleanup(func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
-		defer cancel()
-
-		if err = client.DeleteNFSFilesystem(context.Background(), space.ID, filesystem.ID); err != nil {
-			t.Errorf("Error deleting NFS Filesystem: %v", err)
-		}
-
-		err = waitForNFSFilesystemDeleted(ctx, client, space.ID)
-		require.NoErrorf(t, err, "Error waiting for NFS Filesystem to be deleted: %v", err)
-
-		if err = client.DeleteNFSSpace(context.Background(), space.ID); err != nil {
-			t.Errorf("Error deleting NFS Space: %v", err)
-		}
-
-		fixtureTeardown()
-	})
 
 	return client, space, filesystem, createOpts
 }
@@ -286,6 +286,9 @@ func TestNFSFilesystem_List(t *testing.T) {
 func TestNFSFilesystem_Update(t *testing.T) {
 	client, space, filesystem, createOpts := setupNFSFilesystem(t, "fixtures/TestNFSFilesystem_Update", false, true)
 
+	filesystem, err := client.GetNFSFilesystemInSpace(context.Background(), space.ID, filesystem.ID)
+	require.NoErrorf(t, err, "Error retrieving NFS Filesystem in Space: %v", err)
+
 	updateOpts := filesystem.GetUpdateOptions()
 	updateOpts.Label = linodego.Pointer(filesystem.Label + "-updated")
 	updateOpts.Tags = linodego.Pointer([]string{"updated"})
@@ -300,7 +303,7 @@ func TestNFSFilesystem_Update(t *testing.T) {
 		Region:           createOpts.Region,
 		Tags:             updateOpts.Tags,
 		MaxCapacityBytes: updateOpts.MaxCapacityBytes,
-		MaxFileCount:     *updateOpts.MaxFileCount,
+		MaxFileCount:     updateOpts.MaxFileCount,
 	}
 	verifyNFSFilesystemBasics(t, space, filesystemUpdate, verifyOpts)
 	verifyNFSFilesystemDetails(t, filesystemUpdate, verifyOpts)
@@ -432,7 +435,7 @@ func TestNFSFilesystem_GetRootQuota_smoke(t *testing.T) {
 	assert.Len(t, quotas, 1)
 	assert.Contains(t, quotas[0].Path, mountDir)
 	assert.True(t, quotas[0].IsRoot)
-	assert.Equal(t, filesystem.MaxFileCount, *quotas[0].MaxFileCount)
+	assert.Equal(t, *filesystem.MaxFileCount, *quotas[0].MaxFileCount)
 	verifyNFSFilesystemQuota(t, linodego.Pointer(quotas[0]), filesystem)
 }
 
@@ -476,7 +479,7 @@ func TestNFSFilesystem_UpdateCustomQuota(t *testing.T) {
 	// Find existing root quota
 	var rootQuota *linodego.NFSQuota
 	for _, quota := range quotas {
-		if quota.IsRoot && quota.MaxCapacityBytes != nil && quota.MaxFileCount != nil {
+		if quota.IsRoot {
 			rootQuota = &quota
 			break
 		}
@@ -484,8 +487,14 @@ func TestNFSFilesystem_UpdateCustomQuota(t *testing.T) {
 	require.NotNil(t, rootQuota, "Root quota not found")
 
 	// User or Group limits cannot be higher than the root quota
+	var newMaxFileCount int64
+	if rootQuota.MaxFileCount == nil {
+		newMaxFileCount = int64(500)
+	} else {
+		newMaxFileCount = min(int64(500), *rootQuota.MaxFileCount)
+	}
 	newMaxCapacityBytes := min(int64(268435456), *rootQuota.MaxCapacityBytes)
-	newMaxFileCount := min(int64(500), *rootQuota.MaxFileCount)
+
 	updateOpts := linodego.NFSQuotaUpdateOptions{
 		MaxCapacityBytes: linodego.Pointer(rootQuota.MaxCapacityBytes),
 		MaxFileCount:     linodego.Pointer(rootQuota.MaxFileCount),
