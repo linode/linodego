@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/jarcoal/httpmock"
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 	"github.com/stretchr/testify/assert"
 )
 
