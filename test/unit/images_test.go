@@ -42,6 +42,9 @@ func TestImage_List(t *testing.T) {
 	assert.Len(t, image.Regions, 1)
 	assert.Equal(t, "us-iad", image.Regions[0].Region)
 	assert.Equal(t, linodego.ImageRegionStatus("available"), image.Regions[0].Status)
+
+	sharedImage := images[1]
+	assert.Equal(t, linodego.Pointer("Original image label"), sharedImage.ImageSharing.SharedBy.SourceImageLabel)
 }
 
 func TestImage_Get(t *testing.T) {
@@ -153,7 +156,8 @@ func TestImage_GetShared(t *testing.T) {
 	assert.Equal(t, 1, image.ImageSharing.SharedBy.ShareGroupID)
 	assert.Equal(t, "0ee8e1c1-b19b-4052-9487-e3b13faac111", image.ImageSharing.SharedBy.ShareGroupUUID)
 	assert.Equal(t, "test-group-minecraft-1", image.ImageSharing.SharedBy.ShareGroupLabel)
-	assert.Nil(t, image.ImageSharing.SharedBy.SourceImageID)
+	assert.Equal(t, linodego.Pointer("private/123"), image.ImageSharing.SharedBy.SourceImageID)
+	assert.Equal(t, linodego.Pointer("Original image label"), image.ImageSharing.SharedBy.SourceImageLabel)
 	assert.Nil(t, image.ImageSharing.SharedWith)
 
 	assert.ElementsMatch(t, []string{"cloud-init", "distributed-sites"}, image.Capabilities)

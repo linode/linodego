@@ -187,6 +187,7 @@ func TestImageShareGroup_Consumer_Get_ShareGroup_Images_ByToken(t *testing.T) {
 	assert.Equal(t, "0ee8e1c1-b19b-4052-9487-e3b13faac111", image.ImageSharing.SharedBy.ShareGroupUUID)
 	assert.Equal(t, "test-group-minecraft-1", image.ImageSharing.SharedBy.ShareGroupLabel)
 	assert.Nil(t, image.ImageSharing.SharedBy.SourceImageID)
+	assert.Nil(t, image.ImageSharing.SharedBy.SourceImageLabel)
 }
 
 func TestImageShareGroup_Consumer_RemoveToken(t *testing.T) {
