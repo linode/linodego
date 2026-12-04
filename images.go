@@ -81,10 +81,11 @@ type ImageSharingSharedWith struct {
 }
 
 type ImageSharingSharedBy struct {
-	ShareGroupID    int     `json:"sharegroup_id"`
-	ShareGroupUUID  string  `json:"sharegroup_uuid"`
-	ShareGroupLabel string  `json:"sharegroup_label"`
-	SourceImageID   *string `json:"source_image_id"`
+	ShareGroupID     int     `json:"sharegroup_id"`
+	ShareGroupUUID   string  `json:"sharegroup_uuid"`
+	ShareGroupLabel  string  `json:"sharegroup_label"`
+	SourceImageID    *string `json:"source_image_id"`
+	SourceImageLabel *string `json:"source_image_label"`
 }
 
 // ImageShareEntry represents a shared image entry for an ImageShareGroup
