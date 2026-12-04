@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## Repo Shape
-- This is a Go workspace (`go.work`) with three modules: root `github.com/linode/linodego/v2`, `./k8s`, and `./test`.
+- This is a Go workspace (`go.work`) with three modules: root `github.com/linode/linodego/v3`, `./k8s`, and `./test`.
 - Root package files implement the public API client; `k8s/` is a separate helper module for LKE Kubernetes client behavior; `test/` is a separate module for unit and integration tests and replaces both local modules.
 - API resource files follow a flat root pattern (`instances.go`, `volumes.go`, etc.) and usually pair public types with `Client` methods that call helpers in `request_helpers.go`.
 

@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/jarcoal/httpmock"
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -114,6 +114,25 @@ func TestNFSFilesystem_Delete(t *testing.T) {
 	base.MockDelete("nfs/spaces/123/filesystems/456", nil)
 
 	assert.NoError(t, base.Client.DeleteNFSFilesystem(context.Background(), 123, 456))
+}
+
+func TestNFSFilesystem_GetOptions(t *testing.T) {
+	maxFileCount := int64(1500)
+	filesystem := linodego.NFSFilesystem{MaxFileCount: &maxFileCount}
+
+	createOpts := filesystem.GetCreateOptions()
+	if assert.NotNil(t, createOpts.MaxFileCount) {
+		assert.Same(t, &maxFileCount, *createOpts.MaxFileCount)
+	}
+
+	updateOpts := filesystem.GetUpdateOptions()
+	if assert.NotNil(t, updateOpts.MaxFileCount) {
+		assert.Same(t, &maxFileCount, *updateOpts.MaxFileCount)
+	}
+
+	filesystem.MaxFileCount = nil
+	assert.Nil(t, filesystem.GetCreateOptions().MaxFileCount)
+	assert.Nil(t, filesystem.GetUpdateOptions().MaxFileCount)
 }
 
 func assertNFSFilesystem(t *testing.T, filesystem *linodego.NFSFilesystem) {

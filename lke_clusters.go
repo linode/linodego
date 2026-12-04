@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/linode/linodego/v2/internal/parseabletime"
+	"github.com/linode/linodego/v3/internal/parseabletime"
 )
 
 // LKEClusterStatus represents the status of an LKECluster

@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 	k8scondition "github.com/linode/linodego/k8s/pkg/condition"
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 )
 
 var testLKENodePoolCreateOpts = linodego.LKENodePoolCreateOptions{
