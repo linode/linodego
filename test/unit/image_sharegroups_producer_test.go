@@ -120,7 +120,8 @@ func TestImageShareGroup_Producer_AddImages(t *testing.T) {
 	assert.Equal(t, 1234, image.ImageSharing.SharedBy.ShareGroupID)
 	assert.Equal(t, "0ee8e1c1-b19b-4052-9487-e3b13faac111", image.ImageSharing.SharedBy.ShareGroupUUID)
 	assert.Equal(t, "test-group-minecraft-1", image.ImageSharing.SharedBy.ShareGroupLabel)
-	assert.Nil(t, image.ImageSharing.SharedBy.SourceImageID)
+	assert.Equal(t, linodego.Pointer("private/123"), image.ImageSharing.SharedBy.SourceImageID)
+	assert.Equal(t, linodego.Pointer("Original image label"), image.ImageSharing.SharedBy.SourceImageLabel)
 	assert.Nil(t, image.ImageSharing.SharedWith)
 
 	assert.ElementsMatch(t, []string{"cloud-init", "distributed-sites"}, image.Capabilities)
@@ -166,7 +167,8 @@ func TestImageShareGroup_Producer_UpdateImage(t *testing.T) {
 	assert.Equal(t, 1234, image.ImageSharing.SharedBy.ShareGroupID)
 	assert.Equal(t, "0ee8e1c1-b19b-4052-9487-e3b13faac111", image.ImageSharing.SharedBy.ShareGroupUUID)
 	assert.Equal(t, "test-group-minecraft-1", image.ImageSharing.SharedBy.ShareGroupLabel)
-	assert.Nil(t, image.ImageSharing.SharedBy.SourceImageID)
+	assert.Equal(t, linodego.Pointer("private/123"), image.ImageSharing.SharedBy.SourceImageID)
+	assert.Equal(t, linodego.Pointer("Original image label"), image.ImageSharing.SharedBy.SourceImageLabel)
 	assert.Nil(t, image.ImageSharing.SharedWith)
 
 	assert.ElementsMatch(t, []string{"cloud-init", "distributed-sites"}, image.Capabilities)
@@ -351,7 +353,8 @@ func TestImageShareGroup_Producer_List_Images(t *testing.T) {
 	assert.Equal(t, 1234, image.ImageSharing.SharedBy.ShareGroupID)
 	assert.Equal(t, "0ee8e1c1-b19b-4052-9487-e3b13faac111", image.ImageSharing.SharedBy.ShareGroupUUID)
 	assert.Equal(t, "test-group-minecraft-1", image.ImageSharing.SharedBy.ShareGroupLabel)
-	assert.Nil(t, image.ImageSharing.SharedBy.SourceImageID)
+	assert.Equal(t, linodego.Pointer("private/123"), image.ImageSharing.SharedBy.SourceImageID)
+	assert.Equal(t, linodego.Pointer("Original image label"), image.ImageSharing.SharedBy.SourceImageLabel)
 }
 
 func TestImageShareGroup_Producer_List_Members(t *testing.T) {
