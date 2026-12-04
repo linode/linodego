@@ -29,6 +29,7 @@ func TestInterface_Get(t *testing.T) {
 	}
 
 	assert.Equal(t, 123, iface.ID)
+	assert.Equal(t, 321, *iface.FirewallID)
 	assert.Equal(t, 1, iface.Version)
 	assert.Equal(t, false, *iface.DefaultRoute.IPv4)
 	assert.Equal(t, "my_vlan", iface.VLAN.VLANLabel)
@@ -56,6 +57,7 @@ func TestInterface_List(t *testing.T) {
 	require.Len(t, ifaces, 1)
 
 	assert.Equal(t, 1234, ifaces[0].ID)
+	assert.Equal(t, 567, *ifaces[0].FirewallID)
 	assert.Equal(t, 1, ifaces[0].Version)
 	assert.Equal(t, "22:00:AB:CD:EF:01", ifaces[0].MACAddress)
 	assert.True(t, *ifaces[0].DefaultRoute.IPv4)
@@ -285,6 +287,28 @@ func TestInterface_UpdateVPC(t *testing.T) {
 	assert.Equal(t, "4322::/64", iface.VPC.IPv6.Ranges[0].Range)
 
 	assert.Equal(t, false, *iface.VPC.IPv6.IsPublic)
+}
+
+func TestInterface_UpdateFirewallID(t *testing.T) {
+	fixtures := NewTestFixtures()
+
+	fixtureData, err := fixtures.GetFixture("interface_update_firewallid")
+	require.NoError(t, err)
+
+	var base ClientBaseCase
+	base.SetUp(t)
+	defer base.TearDown(t)
+
+	opts := linodego.LinodeInterfaceUpdateOptions{
+		FirewallID: linodego.Pointer(789),
+	}
+
+	base.MockPut("linode/instances/123/interfaces/456", fixtureData)
+
+	iface, err := base.Client.UpdateInterface(context.Background(), 123, 456, opts)
+	require.NoError(t, err)
+	require.NotNil(t, iface.FirewallID)
+	assert.Equal(t, 789, *iface.FirewallID)
 }
 
 func TestInterface_Upgrade(t *testing.T) {
