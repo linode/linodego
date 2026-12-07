@@ -2,6 +2,7 @@ package integration
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -281,4 +282,54 @@ func setupObjectStorageKey(
 		teardown()
 	}
 	return client, objectStorageKey, newTeardown, err
+}
+
+func TestObjectStorageKey_IAClass(t *testing.T) {
+	client, clientTeardown := createTestClient(t, "fixtures/TestObjectStorageKey_IAClass")
+
+	endpoints, err := client.ListObjectStorageEndpoints(context.Background(), nil)
+	if err != nil {
+		clientTeardown()
+		t.Fatalf("ListObjectStorageEndpoints() error = %v", err)
+	}
+	// A key needs a region whose IA0 endpoint serves S3, and the endpoint list has an IA0 row without one.
+	iaIndex := slices.IndexFunc(endpoints, func(e ObjectStorageEndpoint) bool {
+		return e.EndpointType == ObjectStorageEndpointIA0 && e.S3Endpoint != nil &&
+			slices.Contains(e.SupportedKeyClasses, ObjectStorageKeyClassIA)
+	})
+	if iaIndex < 0 {
+		clientTeardown()
+		t.Fatal("ListObjectStorageEndpoints() returned no IA0 endpoint with an S3 endpoint and key class IA")
+	}
+	region := endpoints[iaIndex].Region
+
+	keyClass := ObjectStorageKeyClassIA
+	createOpts := testBasicObjectStorageKeyCreateOpts
+	createOpts.Regions = []string{region}
+	createOpts.KeyClass = &keyClass
+
+	_, key, teardown, err := setupObjectStorageKey(t, createOpts, "", client, clientTeardown)
+	if err != nil {
+		// The key teardown would delete a key that was never created, so only the recorder stops.
+		clientTeardown()
+		t.Fatalf("CreateObjectStorageKey(%v) error = %v", createOpts.Regions, err)
+	}
+	defer teardown()
+
+	assertIAKey := func(call string, got *ObjectStorageKey) {
+		t.Helper()
+		if got.KeyClass != ObjectStorageKeyClassIA {
+			t.Errorf("%s key_class = %q, want %q", call, got.KeyClass, ObjectStorageKeyClassIA)
+		}
+		if len(got.Regions) != 1 || got.Regions[0].ID != region || got.Regions[0].EndpointType != ObjectStorageEndpointIA0 {
+			t.Errorf("%s regions = %+v, want one %s region %q", call, got.Regions, ObjectStorageEndpointIA0, region)
+		}
+	}
+	assertIAKey("CreateObjectStorageKey()", key)
+
+	fetched, err := client.GetObjectStorageKey(context.Background(), key.ID)
+	if err != nil {
+		t.Fatalf("GetObjectStorageKey(%d) error = %v", key.ID, err)
+	}
+	assertIAKey(fmt.Sprintf("GetObjectStorageKey(%d)", key.ID), fetched)
 }
