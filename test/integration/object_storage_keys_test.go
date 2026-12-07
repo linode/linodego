@@ -292,14 +292,13 @@ func TestObjectStorageKey_IAClass(t *testing.T) {
 		clientTeardown()
 		t.Fatalf("ListObjectStorageEndpoints() error = %v", err)
 	}
-	// A key needs a region whose IA0 endpoint serves S3, and the endpoint list has an IA0 row without one.
 	iaIndex := slices.IndexFunc(endpoints, func(e ObjectStorageEndpoint) bool {
-		return e.EndpointType == ObjectStorageEndpointIA0 && e.S3Endpoint != nil &&
+		return e.EndpointType == ObjectStorageEndpointIA0 &&
 			slices.Contains(e.SupportedKeyClasses, ObjectStorageKeyClassIA)
 	})
 	if iaIndex < 0 {
 		clientTeardown()
-		t.Fatal("ListObjectStorageEndpoints() returned no IA0 endpoint with an S3 endpoint and key class IA")
+		t.Fatal("ListObjectStorageEndpoints() returned no IA0 endpoint with key class IA")
 	}
 	region := endpoints[iaIndex].Region
 
@@ -310,7 +309,7 @@ func TestObjectStorageKey_IAClass(t *testing.T) {
 
 	_, key, teardown, err := setupObjectStorageKey(t, createOpts, "", client, clientTeardown)
 	if err != nil {
-		// The key teardown would delete a key that was never created, so only the recorder stops.
+		// setupObjectStorageKey's teardown dereferences the nil key, so stop only the recorder.
 		clientTeardown()
 		t.Fatalf("CreateObjectStorageKey(%v) error = %v", createOpts.Regions, err)
 	}

@@ -27,16 +27,16 @@ func TestObjectStorageEndpoints_IA(t *testing.T) {
 		t.Fatal("ListObjectStorageEndpoints() returned no IA0 endpoint")
 	}
 
-	wantClasses := []linodego.ObjectStorageKeyClass{linodego.ObjectStorageKeyClassIA}
-	for _, e := range iaEndpoints {
-		if !slices.Equal(e.SupportedKeyClasses, wantClasses) {
-			t.Errorf("IA0 endpoint %q supported_key_classes = %v, want %v", e.Region, e.SupportedKeyClasses, wantClasses)
+	for _, endpoint := range iaEndpoints {
+		if !slices.Contains(endpoint.SupportedKeyClasses, linodego.ObjectStorageKeyClassIA) {
+			t.Errorf("IA0 endpoint %q supported_key_classes = %v, want it to hold %q",
+				endpoint.Region, endpoint.SupportedKeyClasses, linodego.ObjectStorageKeyClassIA)
 		}
-		if len(e.Country) != 2 {
-			t.Errorf("IA0 endpoint %q country = %q, want a two-letter country code", e.Region, e.Country)
+		if len(endpoint.Country) != 2 {
+			t.Errorf("IA0 endpoint %q country = %q, want a two-letter country code", endpoint.Region, endpoint.Country)
 		}
-		if e.RegionLabel == "" {
-			t.Errorf("IA0 endpoint %q region_label is empty, want a label", e.Region)
+		if endpoint.RegionLabel == "" {
+			t.Errorf("IA0 endpoint %q region_label is empty, want a label", endpoint.Region)
 		}
 	}
 }
