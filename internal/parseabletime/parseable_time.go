@@ -1,6 +1,7 @@
 package parseabletime
 
 import (
+	"encoding/json"
 	"time"
 )
 
@@ -11,9 +12,17 @@ const (
 type ParseableTime time.Time
 
 func (p *ParseableTime) UnmarshalJSON(b []byte) error {
-	t, err := time.Parse(`"`+dateLayout+`"`, string(b))
-	if err != nil {
+	var value string
+	if err := json.Unmarshal(b, &value); err != nil {
 		return err
+	}
+
+	t, err := time.Parse(time.RFC3339Nano, value)
+	if err != nil {
+		t, err = time.Parse(dateLayout, value)
+		if err != nil {
+			return err
+		}
 	}
 
 	*p = ParseableTime(t)
