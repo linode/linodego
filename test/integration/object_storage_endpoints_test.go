@@ -32,11 +32,11 @@ func TestObjectStorageEndpoints_IA(t *testing.T) {
 			t.Errorf("IA0 endpoint %q supported_key_classes = %v, want it to hold %q",
 				endpoint.Region, endpoint.SupportedKeyClasses, linodego.ObjectStorageKeyClassIA)
 		}
-		if len(endpoint.Country) != 2 {
-			t.Errorf("IA0 endpoint %q country = %q, want a two-letter country code", endpoint.Region, endpoint.Country)
+		if endpoint.Country == nil || len(*endpoint.Country) != 2 {
+			t.Errorf("IA0 endpoint %q country = %v, want a two-letter country code", endpoint.Region, endpoint.Country)
 		}
-		if endpoint.RegionLabel == "" {
-			t.Errorf("IA0 endpoint %q region_label is empty, want a label", endpoint.Region)
+		if endpoint.RegionLabel == nil || *endpoint.RegionLabel == "" {
+			t.Errorf("IA0 endpoint %q region_label = %v, want a label", endpoint.Region, endpoint.RegionLabel)
 		}
 	}
 }

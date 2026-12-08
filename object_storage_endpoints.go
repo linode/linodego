@@ -20,10 +20,11 @@ type ObjectStorageEndpoint struct {
 	S3Endpoint   *string                   `json:"s3_endpoint"`
 	EndpointType ObjectStorageEndpointType `json:"endpoint_type"`
 
-	// The API returns these fields only for accounts with Infrequent Access enabled.
+	// The API returns these fields only for accounts with Infrequent Access
+	// enabled, and may return them as null, so each is nil when absent.
 	SupportedKeyClasses []ObjectStorageKeyClass `json:"supported_key_classes"`
-	Country             string                  `json:"country"`
-	RegionLabel         string                  `json:"region_label"`
+	Country             *string                 `json:"country"`
+	RegionLabel         *string                 `json:"region_label"`
 }
 
 // ListObjectStorageEndpoints lists all endpoints in all regions

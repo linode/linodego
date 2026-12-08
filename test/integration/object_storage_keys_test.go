@@ -317,8 +317,8 @@ func TestObjectStorageKey_IAClass(t *testing.T) {
 
 	assertIAKey := func(call string, got *ObjectStorageKey) {
 		t.Helper()
-		if got.KeyClass != ObjectStorageKeyClassIA {
-			t.Errorf("%s key_class = %q, want %q", call, got.KeyClass, ObjectStorageKeyClassIA)
+		if got.KeyClass == nil || *got.KeyClass != ObjectStorageKeyClassIA {
+			t.Errorf("%s key_class = %v, want %q", call, got.KeyClass, ObjectStorageKeyClassIA)
 		}
 		if len(got.Regions) != 1 || got.Regions[0].ID != region || got.Regions[0].EndpointType != ObjectStorageEndpointIA0 {
 			t.Errorf("%s regions = %+v, want one %s region %q", call, got.Regions, ObjectStorageEndpointIA0, region)

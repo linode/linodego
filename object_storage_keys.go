@@ -27,7 +27,10 @@ type ObjectStorageKey struct {
 	Limited      bool                            `json:"limited"`
 	BucketAccess *[]ObjectStorageKeyBucketAccess `json:"bucket_access"`
 	Regions      []ObjectStorageKeyRegion        `json:"regions"`
-	KeyClass     ObjectStorageKeyClass           `json:"key_class"`
+
+	// The API returns KeyClass only for accounts with Infrequent Access
+	// enabled, so it is nil when absent.
+	KeyClass *ObjectStorageKeyClass `json:"key_class"`
 }
 
 // ObjectStorageKeyBucketAccess represents a linode limited object storage key's bucket access

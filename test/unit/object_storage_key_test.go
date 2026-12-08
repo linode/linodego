@@ -31,7 +31,7 @@ func TestObjectStorageKey_List(t *testing.T) {
 	assert.Equal(t, "my-access-key", keys[0].AccessKey)
 	assert.Equal(t, "my-secret-key", keys[0].SecretKey)
 	assert.True(t, keys[0].Limited)
-	assert.Equal(t, linodego.ObjectStorageKeyClassE, keys[0].KeyClass)
+	assert.Equal(t, linodego.Pointer(linodego.ObjectStorageKeyClassE), keys[0].KeyClass)
 }
 
 func TestObjectStorageKey_Create(t *testing.T) {
@@ -54,7 +54,7 @@ func TestObjectStorageKey_Create(t *testing.T) {
 	assert.Equal(t, "new-key", key.Label)
 	assert.Equal(t, "new-access-key", key.AccessKey)
 	assert.Equal(t, "new-secret-key", key.SecretKey)
-	assert.Equal(t, linodego.ObjectStorageKeyClassIA, key.KeyClass)
+	assert.Equal(t, linodego.Pointer(linodego.ObjectStorageKeyClassIA), key.KeyClass)
 }
 
 func TestObjectStorageKey_CreateKeyClassInBody(t *testing.T) {
@@ -124,7 +124,7 @@ func TestObjectStorageKey_Get(t *testing.T) {
 	assert.Equal(t, "my-key", key.Label)
 	assert.Equal(t, "my-access-key", key.AccessKey)
 	assert.Equal(t, "my-secret-key", key.SecretKey)
-	assert.Equal(t, linodego.ObjectStorageKeyClassE, key.KeyClass)
+	assert.Equal(t, linodego.Pointer(linodego.ObjectStorageKeyClassE), key.KeyClass)
 }
 
 func TestObjectStorageKey_Update(t *testing.T) {
