@@ -672,7 +672,11 @@ func (c *Client) GetInstanceBulkProvisioningOperation(ctx context.Context, opera
 }
 
 // ListInstanceBulkProvisioningEntities lists all Linodes created by the specified bulk operation.
-func (c *Client) ListInstanceBulkProvisioningEntities(ctx context.Context, operationID string, opts *ListOptions) ([]InstanceBulkProvisioningGetEntitiesResponse, error) {
+func (c *Client) ListInstanceBulkProvisioningEntities(
+	ctx context.Context,
+	operationID string,
+	opts *ListOptions,
+) ([]InstanceBulkProvisioningGetEntitiesResponse, error) {
 	e := formatAPIPath("linode/bulk-provisions/%s/entities", operationID)
 	return getPaginatedResults[InstanceBulkProvisioningGetEntitiesResponse](ctx, c, e, opts)
 }
