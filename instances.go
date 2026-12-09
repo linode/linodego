@@ -164,6 +164,65 @@ type InstancePasswordResetOptions struct {
 	RootPass string `json:"root_pass"`
 }
 
+// InstanceBulkProvisioningOptions specifies various Instance creation fields when creating in bulk.
+type InstanceBulkProvisioningOptions struct {
+	Region  string                           `json:"region"`
+	Linodes []InstanceBulkProvisioningLinode `json:"linodes"`
+}
+
+type InstanceBulkProvisioningResponse struct {
+	OperationID string `json:"operation_id"`
+}
+
+type InstanceBulkProvisioningGetResponse struct {
+	OperationID       string                                            `json:"operation_id"`
+	Type              string                                            `json:"type"`
+	State             string                                            `json:"state"`
+	RequestedQuantity int                                               `json:"requested_quantity"`
+	InsertTime        *time.Time                                        `json:"-"`
+	StartTime         *time.Time                                        `json:"-"`
+	EndTime           *time.Time                                        `json:"-"`
+	ErrorMessage      string                                            `json:"error_message"`
+	Links             InstanceBulkProvisioningOperationGetResponseLinks `json:"links"`
+}
+
+type InstanceBulkProvisioningOperationGetResponseLinks struct {
+	Self    string `json:"self"`
+	Linodes string `json:"linodes"`
+}
+
+type InstanceBulkProvisioningGetEntitiesResponse struct {
+	Entity InstanceBulkProvisioningEntity `json:"entity"`
+}
+type InstanceBulkProvisioningEntity struct {
+	ID int `json:"id"`
+}
+
+type InstanceBulkProvisioningLinode struct {
+	Type           string                                        `json:"type"`
+	Image          string                                        `json:"image"`
+	AuthorizedKeys []string                                      `json:"authorized_keys"`
+	PlacementGroup *InstanceBulkProvisioningLinodePlacementGroup `json:"placement_group,omitzero"`
+	Networking     InstanceBulkProvisioningLinodeNetworking      `json:"networking"`
+	Quantity       int                                           `json:"quantity"`
+}
+
+type InstanceBulkProvisioningLinodePlacementGroup struct {
+	ID int `json:"id"`
+}
+
+type InstanceBulkProvisioningLinodeNetworking struct {
+	Interfaces []InstanceBulkProvisioningLinodeNetworkingInterface `json:"interfaces"`
+}
+
+type InstanceBulkProvisioningLinodeNetworkingInterface struct {
+	DefaultRoute InstanceBulkProvisioningLinodeNetworkingInterfaceDefaultRoute `json:"default_route"`
+}
+
+type InstanceBulkProvisioningLinodeNetworkingInterfaceDefaultRoute struct {
+	IPv4 bool `json:"ipv4"`
+}
+
 // InstanceCreateOptions require only Region and Type
 type InstanceCreateOptions struct {
 	Region              string                               `json:"region"`
@@ -330,6 +389,31 @@ func (i *InstanceCreateOptions) UnmarshalJSON(b []byte) error {
 	}
 
 	return fmt.Errorf("cannot unmarshal interfaces without valid value for interface_generation")
+}
+
+// UnmarshalJSON implements the json.Unmarshaler interface
+func (i *InstanceBulkProvisioningGetResponse) UnmarshalJSON(b []byte) error {
+	type Mask InstanceBulkProvisioningGetResponse
+
+	p := struct {
+		*Mask
+
+		InsertTime *parseabletime.ParseableTime `json:"insert_time"`
+		StartTime  *parseabletime.ParseableTime `json:"start_time"`
+		EndTime    *parseabletime.ParseableTime `json:"end_time"`
+	}{
+		Mask: (*Mask)(i),
+	}
+
+	if err := json.Unmarshal(b, &p); err != nil {
+		return err
+	}
+
+	i.InsertTime = (*time.Time)(p.InsertTime)
+	i.StartTime = (*time.Time)(p.StartTime)
+	i.EndTime = (*time.Time)(p.EndTime)
+
+	return nil
 }
 
 // UnmarshalJSON implements the json.Unmarshaler interface
@@ -569,6 +653,28 @@ func (c *Client) UpgradeInstance(ctx context.Context, linodeID int, opts Instanc
 func (c *Client) MigrateInstance(ctx context.Context, linodeID int, opts InstanceMigrateOptions) error {
 	e := formatAPIPath("linode/instances/%d/migrate", linodeID)
 	return doPOSTRequestNoResponseBody(ctx, c, e, opts)
+}
+
+// BulkProvisionInstances enables provisioning Linode Instances in bulk
+func (c *Client) BulkProvisionInstances(ctx context.Context, opts InstanceBulkProvisioningOptions) (*InstanceBulkProvisioningResponse, error) {
+	return doPOSTRequest[InstanceBulkProvisioningResponse](ctx, c, "linode/bulk-provisions", opts)
+}
+
+// ListInstanceBulkProvisioningOperations lists all linode bulk provisioning operations associated with the account
+func (c *Client) ListInstanceBulkProvisioningOperations(ctx context.Context, opts *ListOptions) ([]InstanceBulkProvisioningGetResponse, error) {
+	return getPaginatedResults[InstanceBulkProvisioningGetResponse](ctx, c, "linode/bulk-provisions", opts)
+}
+
+// GetInstanceBulkProvisioningOperation gets the specified linode bulk provisioning operation
+func (c *Client) GetInstanceBulkProvisioningOperation(ctx context.Context, operationID string) (*InstanceBulkProvisioningGetResponse, error) {
+	e := formatAPIPath("linode/bulk-provisions/%s", operationID)
+	return doGETRequest[InstanceBulkProvisioningGetResponse](ctx, c, e)
+}
+
+// ListInstanceBulkProvisioningEntities lists all Linodes created by the specified bulk operation.
+func (c *Client) ListInstanceBulkProvisioningEntities(ctx context.Context, operationID string, opts *ListOptions) ([]InstanceBulkProvisioningGetEntitiesResponse, error) {
+	e := formatAPIPath("linode/bulk-provisions/%s/entities", operationID)
+	return getPaginatedResults[InstanceBulkProvisioningGetEntitiesResponse](ctx, c, e, opts)
 }
 
 // simpleInstanceAction is a helper for Instance actions that take no parameters

@@ -363,3 +363,113 @@ func TestCreateInstance_IPv4ReservedIPs(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+const bulkOperationID = "550e8400-e29b-41d4-a716-446655440000"
+
+func TestInstance_BulkProvisionInstances(t *testing.T) {
+	fixtureData, err := fixtures.GetFixture("instance_bulk_provision_create")
+	assert.NoError(t, err)
+
+	var base ClientBaseCase
+	base.SetUp(t)
+	defer base.TearDown(t)
+
+	bulkOptions := linodego.InstanceBulkProvisioningOptions{
+		Region: "us-east",
+		Linodes: []linodego.InstanceBulkProvisioningLinode{
+			{
+				Type:           "g6-standard-1",
+				Image:          "linode/ubuntu22.04",
+				AuthorizedKeys: []string{"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample"},
+				Networking: linodego.InstanceBulkProvisioningLinodeNetworking{
+					Interfaces: []linodego.InstanceBulkProvisioningLinodeNetworkingInterface{
+						{
+							DefaultRoute: linodego.InstanceBulkProvisioningLinodeNetworkingInterfaceDefaultRoute{
+								IPv4: true,
+							},
+						},
+					},
+				},
+				Quantity: 2,
+			},
+		},
+	}
+
+	httpmock.RegisterRegexpResponder(
+		"POST",
+		mockRequestURL(t, "/linode/bulk-provisions"),
+		mockRequestBodyValidate(t, bulkOptions, fixtureData),
+	)
+
+	response, err := base.Client.BulkProvisionInstances(context.Background(), bulkOptions)
+	assert.NoError(t, err)
+	require.NotNil(t, response)
+	assert.Equal(t, bulkOperationID, response.OperationID)
+}
+
+func TestInstance_ListBulkProvisioningOperations(t *testing.T) {
+	fixtureData, err := fixtures.GetFixture("instance_bulk_provision_operations_list")
+	assert.NoError(t, err)
+
+	var base ClientBaseCase
+	base.SetUp(t)
+	defer base.TearDown(t)
+
+	base.MockGet("linode/bulk-provisions", fixtureData)
+
+	operations, err := base.Client.ListInstanceBulkProvisioningOperations(context.Background(), nil)
+	assert.NoError(t, err)
+	assert.Len(t, operations, 1)
+
+	assert.Equal(t, bulkOperationID, operations[0].OperationID)
+	assert.Equal(t, "BULK_CREATE", operations[0].Type)
+	assert.Equal(t, "COMPLETED", operations[0].State)
+	assert.Equal(t, 2, operations[0].RequestedQuantity)
+	require.NotNil(t, operations[0].InsertTime)
+	require.NotNil(t, operations[0].StartTime)
+	require.NotNil(t, operations[0].EndTime)
+	assert.Equal(t, "", operations[0].ErrorMessage)
+	assert.Contains(t, operations[0].Links.Linodes, "/bulk-provisions/"+bulkOperationID+"/entities")
+}
+
+func TestInstance_GetBulkProvisioningOperation(t *testing.T) {
+	fixtureData, err := fixtures.GetFixture("instance_bulk_provision_operation_get")
+	assert.NoError(t, err)
+
+	var base ClientBaseCase
+	base.SetUp(t)
+	defer base.TearDown(t)
+
+	base.MockGet("linode/bulk-provisions/"+bulkOperationID, fixtureData)
+
+	operation, err := base.Client.GetInstanceBulkProvisioningOperation(context.Background(), bulkOperationID)
+	assert.NoError(t, err)
+	require.NotNil(t, operation)
+
+	assert.Equal(t, bulkOperationID, operation.OperationID)
+	assert.Equal(t, "BULK_CREATE", operation.Type)
+	assert.Equal(t, "COMPLETED", operation.State)
+	assert.Equal(t, 2, operation.RequestedQuantity)
+	require.NotNil(t, operation.InsertTime)
+	require.NotNil(t, operation.StartTime)
+	require.NotNil(t, operation.EndTime)
+	assert.Equal(t, "", operation.ErrorMessage)
+	assert.Contains(t, operation.Links.Self, "/bulk-provisions/"+bulkOperationID)
+}
+
+func TestInstance_ListBulkProvisioningEntities(t *testing.T) {
+	fixtureData, err := fixtures.GetFixture("instance_bulk_provision_entities_list")
+	assert.NoError(t, err)
+
+	var base ClientBaseCase
+	base.SetUp(t)
+	defer base.TearDown(t)
+
+	base.MockGet("linode/bulk-provisions/"+bulkOperationID+"/entities", fixtureData)
+
+	entities, err := base.Client.ListInstanceBulkProvisioningEntities(context.Background(), bulkOperationID, nil)
+	assert.NoError(t, err)
+	assert.Len(t, entities, 2)
+	assert.Equal(t, 1001, entities[0].Entity.ID)
+	assert.Equal(t, 1002, entities[1].Entity.ID)
+}
