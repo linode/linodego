@@ -43,6 +43,7 @@ const (
 	CapabilityMachineImages                    RegionCapability = "Machine Images"
 	CapabilityMaintenancePolicy                RegionCapability = "Maintenance Policy"
 	CapabilityMetadata                         RegionCapability = "Metadata"
+	CapabilityNFSStorage                       RegionCapability = "NFS Storage"
 	CapabilityNLB                              RegionCapability = "Network LoadBalancer"
 	CapabilityNodeBalancers                    RegionCapability = "NodeBalancers"
 	CapabilityObjectStorage                    RegionCapability = "Object Storage"
@@ -62,6 +63,7 @@ const (
 	CapabilityVPCIPv6Stack                     RegionCapability = "VPC IPv6 Stack"
 	CapabilityVPCsExtra                        RegionCapability = "VPCs Extra"
 	CapabilityVPCCustomIPv4Ranges              RegionCapability = "Custom VPC IPv4 Ranges"
+	CapabilityNATGateway                       RegionCapability = "NAT Gateway"
 )
 
 // Region-related endpoints have a custom expiry time as the

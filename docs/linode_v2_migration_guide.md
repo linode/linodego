@@ -13,13 +13,13 @@ import "github.com/linode/linodego"
 to:
 
 ```go
-import "github.com/linode/linodego/v2"
+import "github.com/linode/linodego/v3"
 ```
 
 Also update your module dependencies:
 
 ```shell
-go get github.com/linode/linodego/v2
+go get github.com/linode/linodego/v3
 go mod tidy
 ```
 

@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/linode/linodego/v2/internal/parseabletime"
+	"github.com/linode/linodego/v3/internal/parseabletime"
 )
 
 type AlertDefinitionStatus string

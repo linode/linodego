@@ -5,7 +5,7 @@ import (
 	"runtime/debug"
 )
 
-const packagePath = "github.com/linode/linodego/v2"
+const packagePath = "github.com/linode/linodego/v3"
 
 var (
 	Version = "dev"
