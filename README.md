@@ -2,20 +2,20 @@
 
 ![Tests](https://img.shields.io/github/actions/workflow/status/linode/linodego/ci.yml?branch=main)
 [![Release](https://img.shields.io/github/v/release/linode/linodego)](https://github.com/linode/linodego/releases/latest)
-[![GoDoc](https://godoc.org/github.com/linode/linodego/v2?status.svg)](https://godoc.org/github.com/linode/linodego/v2)
-[![Go Report Card](https://goreportcard.com/badge/github.com/linode/linodego/v2)](https://goreportcard.com/report/github.com/linode/linodego/v2)
+[![GoDoc](https://godoc.org/github.com/linode/linodego/v3?status.svg)](https://godoc.org/github.com/linode/linodego/v3)
+[![Go Report Card](https://goreportcard.com/badge/github.com/linode/linodego/v3)](https://goreportcard.com/report/github.com/linode/linodego/v3)
 
 Go client for [Linode REST v4 API](https://techdocs.akamai.com/linode-api/reference/api)
 
 ## Installation
 
 ```sh
-go get -u github.com/linode/linodego/v2
+go get -u github.com/linode/linodego/v3
 ```
 
 ## Documentation
 
-See [godoc](https://godoc.org/github.com/linode/linodego/v2) for a complete reference.
+See [godoc](https://godoc.org/github.com/linode/linodego/v3) for a complete reference.
 
 For guidance on waiting for asynchronous API operations, see [Event and Status Polling](docs/event_and_status_polling.md).
 
@@ -39,7 +39,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 	"golang.org/x/oauth2"
 )
 
@@ -154,7 +154,7 @@ linodes, err := linodego.ListInstances(context.Background(), linodego.NewListOpt
 ### Response Caching
 
 By default, certain endpoints with static responses will be cached into memory. 
-Endpoints with cached responses are identified in their [accompanying documentation](https://pkg.go.dev/github.com/linode/linodego/v2?utm_source=godoc).
+Endpoints with cached responses are identified in their [accompanying documentation](https://pkg.go.dev/github.com/linode/linodego/v3?utm_source=godoc).
 
 The default cache entry expiry time is `15` minutes. Certain endpoints may override this value to allow for more frequent refreshes (e.g. `client.GetRegion(...)`).
 The global cache expiry time can be customized using the `client.SetGlobalCacheExpiration(...)` method.

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/linode/linodego/v2"
-	. "github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
+	. "github.com/linode/linodego/v3"
 	"github.com/stretchr/testify/assert"
 )
 
