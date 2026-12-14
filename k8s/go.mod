@@ -3,7 +3,7 @@ module github.com/linode/linodego/k8s
 require (
 	github.com/linode/linodego/v3 v3.0.0
 	k8s.io/api v0.37.3
-	k8s.io/apimachinery v0.37.3
+	k8s.io/apimachinery v0.37.4
 	k8s.io/client-go v0.37.3
 )
 
