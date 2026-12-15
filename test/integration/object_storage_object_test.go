@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 )
 
 var objectStorageObjectURLExpirySeconds = 360

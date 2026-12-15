@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/linode/linodego/v2/internal/parseabletime"
+	"github.com/linode/linodego/v3/internal/parseabletime"
 )
 
 type (
@@ -35,6 +35,7 @@ const (
 const (
 	DatabaseEngineTypeMySQL    DatabaseEngineType = "mysql"
 	DatabaseEngineTypePostgres DatabaseEngineType = "postgresql"
+	DatabaseEngineTypeValkey   DatabaseEngineType = "valkey"
 )
 
 const (
@@ -83,20 +84,29 @@ type Database struct {
 	// Members has dynamic keys so it is a map
 	Members map[string]DatabaseMemberType `json:"members"`
 
-	Encrypted         bool       `json:"encrypted"`
-	AllowList         []string   `json:"allow_list"`
-	InstanceURI       string     `json:"instance_uri"`
-	Created           *time.Time `json:"-"`
-	Updated           *time.Time `json:"-"`
-	OldestRestoreTime *time.Time `json:"-"`
+	Encrypted             bool        `json:"encrypted"`
+	AllowList             []string    `json:"allow_list"`
+	InstanceURI           string      `json:"instance_uri"`
+	Created               *time.Time  `json:"-"`
+	Updated               *time.Time  `json:"-"`
+	OldestRestoreTime     *time.Time  `json:"-"`
+	AvailableRestoreTimes []time.Time `json:"-"`
 
 	PrivateNetwork *DatabasePrivateNetwork `json:"private_network,omitzero"`
 }
 
 // DatabaseHost for Primary/Secondary of Database
 type DatabaseHost struct {
-	Primary string `json:"primary"`
-	Standby string `json:"standby"`
+	Primary   string                 `json:"primary"`
+	Standby   string                 `json:"standby"`
+	Endpoints []DatabaseHostEndpoint `json:"endpoints"`
+}
+
+type DatabaseHostEndpoint struct {
+	Role         string `json:"role"`
+	Address      string `json:"address"`
+	Port         int    `json:"port"`
+	PublicAccess bool   `json:"public_access"`
 }
 
 type DatabasePrivateNetwork struct {
@@ -144,6 +154,7 @@ type DatabaseType struct {
 type DatabaseTypeEngineMap struct {
 	MySQL      []DatabaseTypeEngine `json:"mysql"`
 	PostgreSQL []DatabaseTypeEngine `json:"postgresql"`
+	Valkey     []DatabaseTypeEngine `json:"valkey"`
 }
 
 // DatabaseTypeEngine Sizes and Prices
@@ -161,7 +172,7 @@ type ClusterPrice struct {
 // DatabaseFork describes the source and restore time for the fork for forked DBs
 type DatabaseFork struct {
 	Source      int        `json:"source"`
-	RestoreTime *time.Time `json:"-,omitzero"`
+	RestoreTime *time.Time `json:"restore_time,omitzero"`
 }
 
 func (d *Database) UnmarshalJSON(b []byte) error {
@@ -170,9 +181,10 @@ func (d *Database) UnmarshalJSON(b []byte) error {
 	p := struct {
 		*Mask
 
-		Created           *parseabletime.ParseableTime `json:"created"`
-		Updated           *parseabletime.ParseableTime `json:"updated"`
-		OldestRestoreTime *parseabletime.ParseableTime `json:"oldest_restore_time"`
+		Created               *parseabletime.ParseableTime  `json:"created"`
+		Updated               *parseabletime.ParseableTime  `json:"updated"`
+		OldestRestoreTime     *parseabletime.ParseableTime  `json:"oldest_restore_time"`
+		AvailableRestoreTimes []parseabletime.ParseableTime `json:"available_restore_times"`
 	}{
 		Mask: (*Mask)(d),
 	}
@@ -184,6 +196,14 @@ func (d *Database) UnmarshalJSON(b []byte) error {
 	d.Created = (*time.Time)(p.Created)
 	d.Updated = (*time.Time)(p.Updated)
 	d.OldestRestoreTime = (*time.Time)(p.OldestRestoreTime)
+
+	d.AvailableRestoreTimes = nil
+	if p.AvailableRestoreTimes != nil {
+		d.AvailableRestoreTimes = make([]time.Time, len(p.AvailableRestoreTimes))
+		for i, t := range p.AvailableRestoreTimes {
+			d.AvailableRestoreTimes[i] = time.Time(t)
+		}
+	}
 
 	return nil
 }

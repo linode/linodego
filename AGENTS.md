@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## Repo Shape
-- This is a Go workspace (`go.work`) with three modules: root `github.com/linode/linodego/v2`, `./k8s`, and `./test`.
+- This is a Go workspace (`go.work`) with three modules: root `github.com/linode/linodego/v3`, `./k8s`, and `./test`.
 - Root package files implement the public API client; `k8s/` is a separate helper module for LKE Kubernetes client behavior; `test/` is a separate module for unit and integration tests and replaces both local modules.
 - API resource files follow a flat root pattern (`instances.go`, `volumes.go`, etc.) and usually pair public types with `Client` methods that call helpers in `request_helpers.go`.
 
@@ -40,6 +40,7 @@
 ## Conventions And Gotchas
 - Optional fields in create or update options structs must use `json:",omitzero"`.
 - Every field with a `json:",omitzero"` tag MUST be a nil-able type (pointers, slices, maps, interfaces, etc.) so omitted vs explicit zero values can be distinguished and serialized correctly when needed. Non-nil-able types (plain `string`, `int`, `bool`, structs, etc.) must not use `omitzero`.
+- Do not add a second nil-able layer to an `omitzero` field (e.g., `*[]T` or `**T`) unless the SDK needs to preserve an API distinction between explicit JSON `null` and an omitted field. A nil outer pointer omits the field, while a non-nil outer pointer to a nil inner value sends `null`.
 - List APIs mutate the supplied `*ListOptions` with `Page`, `Pages`, and `Results`; do not reuse one `ListOptions` across list calls.
 - Use `formatAPIPath` for endpoint paths with user-provided string path segments so path escaping matches the client helpers.
 - CI enforces PR titles like `TPT-1234: Description` unless labels exempt the PR (`dependencies`, `hotfix`, `community-contribution`, `ignore-for-release`).

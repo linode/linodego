@@ -17,7 +17,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/jarcoal/httpmock"
-	"github.com/linode/linodego/v2/internal/testutil"
+	"github.com/linode/linodego/v3/internal/testutil"
 	"github.com/stretchr/testify/require"
 )
 

@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/linode/linodego/k8s"
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 	corev1 "k8s.io/api/core/v1"
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
