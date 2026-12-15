@@ -84,7 +84,7 @@ func (c *Client) LoadConfig(options *LoadConfigOptions) error {
 
 	c.configProfiles = result
 
-	if !options.SkipLoadProfile {
+	if options == nil || !options.SkipLoadProfile {
 		if err := c.UseProfile(profileOption); err != nil {
 			return fmt.Errorf("unable to use profile %s: %w", profileOption, err)
 		}

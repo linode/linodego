@@ -129,6 +129,33 @@ func TestConfig_NoDefaults(t *testing.T) {
 	}
 }
 
+func TestConfig_NilOptions(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+
+	if err := os.MkdirAll(home+"/.config", 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.WriteFile(home+"/.config/linode", []byte(configLoadWithDefault), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	client := newTestClient(t, nil)
+
+	if err := client.LoadConfig(nil); err != nil {
+		t.Fatal(err)
+	}
+
+	if client.selectedProfile != "default" {
+		t.Fatalf("mismatched selected profile: %s != %s", client.selectedProfile, "default")
+	}
+
+	if client.header.Get("Authorization") != "Bearer blah" {
+		t.Fatalf("token not found in auth header: %s", client.header.Get("Authorization"))
+	}
+}
+
 func createTestConfig(t *testing.T, conf string) *os.File {
 	file, err := os.CreateTemp("", "linode")
 	if err != nil {
