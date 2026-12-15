@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 	"github.com/stretchr/testify/assert"
 	"golang.org/x/exp/slices"
 )

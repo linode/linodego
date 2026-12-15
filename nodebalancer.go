@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/linode/linodego/v2/internal/parseabletime"
+	"github.com/linode/linodego/v3/internal/parseabletime"
 )
 
 // NodeBalancer represents a NodeBalancer object

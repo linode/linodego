@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 )
 
 var testFirewallCreateOpts = linodego.FirewallCreateOptions{

@@ -1,0 +1,328 @@
+---
+version: 1
+interactions:
+- request:
+    body: ""
+    form: {}
+    headers:
+      Accept:
+      - application/json
+      Content-Type:
+      - application/json
+      User-Agent:
+      - linodego/(devel) https://github.com/linode/linodego
+    url: https://api.linode.com/v4beta/object-storage/endpoints?page=1
+    method: GET
+  response:
+    body: '{"data": [{"region": "fr-par-2", "region_label": "Paris 2, FR", "country":
+      "fr", "endpoint_type": "E3", "s3_endpoint": "fr-par-13.linodeobjects.com", "supported_key_classes":
+      ["E"]}, {"region": "jp-tyo-3", "region_label": "Tokyo 3, JP", "country": "jp",
+      "endpoint_type": "E3", "s3_endpoint": "jp-tyo-1.linodeobjects.com", "supported_key_classes":
+      ["E"]}, {"region": "de-fra-2", "region_label": "Frankfurt 2, DE", "country":
+      "de", "endpoint_type": "E3", "s3_endpoint": "de-fra-1.linodeobjects.com", "supported_key_classes":
+      ["E"]}, {"region": "us-southeast", "region_label": "Atlanta, GA", "country":
+      "us", "endpoint_type": "E0", "s3_endpoint": "us-southeast-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-lax", "region_label": "Los Angeles,
+      CA", "country": "us", "endpoint_type": "E3", "s3_endpoint": "us-lax-4.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-lax", "region_label": "Los Angeles,
+      CA", "country": "us", "endpoint_type": "E1", "s3_endpoint": "us-lax-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "it-mil", "region_label": "Milan,
+      IT", "country": "it", "endpoint_type": "E1", "s3_endpoint": "it-mil-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-iad", "region_label": "Washington,
+      DC", "country": "us", "endpoint_type": "E1", "s3_endpoint": "us-iad-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-iad", "region_label": "Washington,
+      DC", "country": "us", "endpoint_type": "E2", "s3_endpoint": "us-iad-13.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-sea", "region_label": "Seattle,
+      WA", "country": "us", "endpoint_type": "E3", "s3_endpoint": "us-sea-9.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-sea", "region_label": "Seattle,
+      WA", "country": "us", "endpoint_type": "E1", "s3_endpoint": "us-sea-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-iad-obj", "region_label": "Washington,
+      DC", "country": "us", "endpoint_type": "IA0", "s3_endpoint": "us-iad-obj-ia0.linodeobjects.com",
+      "supported_key_classes": ["IA"]}, {"region": "fr-par", "region_label": "Paris,
+      FR", "country": "fr", "endpoint_type": "E2", "s3_endpoint": "fr-par-11.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "fr-par", "region_label": "Paris,
+      FR", "country": "fr", "endpoint_type": "E1", "s3_endpoint": "fr-par-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "es-mad", "region_label": "Madrid,
+      ES", "country": "es", "endpoint_type": "E1", "s3_endpoint": "es-mad-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-smf-obj", "region_label": "Sacramento,
+      CA", "country": "us", "endpoint_type": "IA0", "s3_endpoint": "us-smf-obj-ia0.linodeobjects.com",
+      "supported_key_classes": ["IA"]}, {"region": "in-maa", "region_label": "Chennai,
+      IN", "country": "in", "endpoint_type": "E3", "s3_endpoint": "in-maa-5.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "in-maa", "region_label": "Chennai,
+      IN", "country": "in", "endpoint_type": "E1", "s3_endpoint": "in-maa-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "br-gru", "region_label": "Sao Paulo,
+      BR", "country": "br", "endpoint_type": "E1", "s3_endpoint": "br-gru-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "ap-south", "region_label": "Singapore,
+      SG", "country": "sg", "endpoint_type": "E0", "s3_endpoint": "ap-south-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "se-sto", "region_label": "Stockholm,
+      SE", "country": "se", "endpoint_type": "E1", "s3_endpoint": "se-sto-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "no-osl-1", "region_label": "Oslo,
+      NO", "country": "no", "endpoint_type": "E2", "s3_endpoint": "no-osl-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-east", "region_label": "Newark,
+      NJ", "country": "us", "endpoint_type": "E0", "s3_endpoint": "us-east-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "sg-sin-2", "region_label": "Singapore
+      2, SG", "country": "sg", "endpoint_type": "E3", "s3_endpoint": "sg-sin-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-iad-2", "region_label": "Washington
+      2, DC", "country": "us", "endpoint_type": "E3", "s3_endpoint": "us-iad-18.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "gb-lon", "region_label": "London
+      2, UK", "country": "gb", "endpoint_type": "E3", "s3_endpoint": "gb-lon-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "eu-central", "region_label": "Frankfurt,
+      DE", "country": "de", "endpoint_type": "E0", "s3_endpoint": "eu-central-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "nl-ams", "region_label": "Amsterdam,
+      NL", "country": "nl", "endpoint_type": "E1", "s3_endpoint": "nl-ams-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-mia", "region_label": "Miami,
+      FL", "country": "us", "endpoint_type": "E1", "s3_endpoint": "us-mia-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "in-bom-2", "region_label": "Mumbai
+      2, IN", "country": "in", "endpoint_type": "E3", "s3_endpoint": "in-bom-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "jp-osa", "region_label": "Osaka,
+      JP", "country": "jp", "endpoint_type": "E3", "s3_endpoint": "jp-osa-3.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "jp-osa", "region_label": "Osaka,
+      JP", "country": "jp", "endpoint_type": "E1", "s3_endpoint": "jp-osa-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-ord", "region_label": "Chicago,
+      IL", "country": "us", "endpoint_type": "E3", "s3_endpoint": "us-ord-10.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "us-ord", "region_label": "Chicago,
+      IL", "country": "us", "endpoint_type": "E1", "s3_endpoint": "us-ord-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "id-cgk", "region_label": "Jakarta,
+      ID", "country": "id", "endpoint_type": "E1", "s3_endpoint": "id-cgk-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "au-mel", "region_label": "Melbourne,
+      AU", "country": "au", "endpoint_type": "E2", "s3_endpoint": "au-mel-1.linodeobjects.com",
+      "supported_key_classes": ["E"]}, {"region": "nl-ams-obj", "region_label": "Amsterdam,
+      NL", "country": "nl", "endpoint_type": "IA0", "s3_endpoint": null, "supported_key_classes":
+      ["IA"]}], "page": 1, "pages": 1, "results": 37}'
+    headers:
+      Access-Control-Allow-Credentials:
+      - "true"
+      Access-Control-Allow-Headers:
+      - Authorization, Origin, X-Requested-With, Content-Type, Accept, X-Filter
+      Access-Control-Allow-Methods:
+      - HEAD, GET, OPTIONS, POST, PUT, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Status
+      Akamai-Internal-Account:
+      - '*'
+      Cache-Control:
+      - max-age=0, no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - default-src 'none'
+      Content-Type:
+      - application/json
+      Expires:
+      - Mon, 07 Dec 2026 15:17:43 GMT
+      Pragma:
+      - no-cache
+      Strict-Transport-Security:
+      - max-age=31536000
+      Vary:
+      - Authorization, X-Filter
+      - Authorization, X-Filter
+      - Accept-Encoding
+      X-Accepted-Oauth-Scopes:
+      - object_storage:read_only
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      - DENY
+      X-Oauth-Scopes:
+      - '*'
+      X-Ratelimit-Limit:
+      - "1840"
+      X-Xss-Protection:
+      - 1; mode=block
+    status: 200 OK
+    code: 200
+    duration: ""
+- request:
+    body: '{"label":"go-test-def1796656661911187000","regions":["us-iad-obj"],"key_class":"IA"}'
+    form: {}
+    headers:
+      Accept:
+      - application/json
+      Content-Type:
+      - application/json
+      User-Agent:
+      - linodego/(devel) https://github.com/linode/linodego
+    url: https://api.linode.com/v4beta/object-storage/keys
+    method: POST
+  response:
+    body: '{"id": 7928266, "label": "go-test-def1796656661911187000", "access_key":
+      "[SANITIZED]", "key_class": "IA", "secret_key": "[SANITIZED]", "limited": false,
+      "regions": [{"id": "us-iad-obj", "s3_endpoint": "us-iad-obj-ia0.linodeobjects.com",
+      "endpoint_type": "IA0"}], "bucket_access": null}'
+    headers:
+      Access-Control-Allow-Credentials:
+      - "true"
+      Access-Control-Allow-Headers:
+      - Authorization, Origin, X-Requested-With, Content-Type, Accept, X-Filter
+      Access-Control-Allow-Methods:
+      - HEAD, GET, OPTIONS, POST, PUT, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Status
+      Akamai-Internal-Account:
+      - '*'
+      Cache-Control:
+      - max-age=0, no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - "324"
+      Content-Security-Policy:
+      - default-src 'none'
+      Content-Type:
+      - application/json
+      Expires:
+      - Mon, 07 Dec 2026 15:17:45 GMT
+      Pragma:
+      - no-cache
+      Strict-Transport-Security:
+      - max-age=31536000
+      Vary:
+      - Authorization, X-Filter
+      X-Accepted-Oauth-Scopes:
+      - object_storage:read_write
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      - DENY
+      X-Oauth-Scopes:
+      - '*'
+      X-Ratelimit-Limit:
+      - "60"
+      X-Xss-Protection:
+      - 1; mode=block
+    status: 200 OK
+    code: 200
+    duration: ""
+- request:
+    body: ""
+    form: {}
+    headers:
+      Accept:
+      - application/json
+      Content-Type:
+      - application/json
+      User-Agent:
+      - linodego/(devel) https://github.com/linode/linodego
+    url: https://api.linode.com/v4beta/object-storage/keys/7928266
+    method: GET
+  response:
+    body: '{"id": 7928266, "label": "go-test-def1796656661911187000", "access_key":
+      "[SANITIZED]", "key_class": "IA", "secret_key": "[SANITIZED]", "limited": false,
+      "regions": [{"id": "us-iad-obj", "s3_endpoint": "us-iad-obj-ia0.linodeobjects.com",
+      "endpoint_type": "IA0"}], "bucket_access": null}'
+    headers:
+      Access-Control-Allow-Credentials:
+      - "true"
+      Access-Control-Allow-Headers:
+      - Authorization, Origin, X-Requested-With, Content-Type, Accept, X-Filter
+      Access-Control-Allow-Methods:
+      - HEAD, GET, OPTIONS, POST, PUT, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Status
+      Akamai-Internal-Account:
+      - '*'
+      Cache-Control:
+      - max-age=0, no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - "294"
+      Content-Security-Policy:
+      - default-src 'none'
+      Content-Type:
+      - application/json
+      Expires:
+      - Mon, 07 Dec 2026 15:17:45 GMT
+      Pragma:
+      - no-cache
+      Strict-Transport-Security:
+      - max-age=31536000
+      Vary:
+      - Authorization, X-Filter
+      - Authorization, X-Filter
+      X-Accepted-Oauth-Scopes:
+      - object_storage:read_only
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      - DENY
+      X-Oauth-Scopes:
+      - '*'
+      X-Ratelimit-Limit:
+      - "1840"
+      X-Xss-Protection:
+      - 1; mode=block
+    status: 200 OK
+    code: 200
+    duration: ""
+- request:
+    body: ""
+    form: {}
+    headers:
+      Accept:
+      - application/json
+      Content-Type:
+      - application/json
+      User-Agent:
+      - linodego/(devel) https://github.com/linode/linodego
+    url: https://api.linode.com/v4beta/object-storage/keys/7928266
+    method: DELETE
+  response:
+    body: '{}'
+    headers:
+      Access-Control-Allow-Credentials:
+      - "true"
+      Access-Control-Allow-Headers:
+      - Authorization, Origin, X-Requested-With, Content-Type, Accept, X-Filter
+      Access-Control-Allow-Methods:
+      - HEAD, GET, OPTIONS, POST, PUT, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Status
+      Akamai-Internal-Account:
+      - '*'
+      Cache-Control:
+      - max-age=0, no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - "2"
+      Content-Security-Policy:
+      - default-src 'none'
+      Content-Type:
+      - application/json
+      Expires:
+      - Mon, 07 Dec 2026 15:17:47 GMT
+      Pragma:
+      - no-cache
+      Strict-Transport-Security:
+      - max-age=31536000
+      Vary:
+      - Authorization, X-Filter
+      X-Accepted-Oauth-Scopes:
+      - object_storage:read_write
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      - DENY
+      X-Oauth-Scopes:
+      - '*'
+      X-Ratelimit-Limit:
+      - "60"
+      X-Xss-Protection:
+      - 1; mode=block
+    status: 200 OK
+    code: 200
+    duration: ""
