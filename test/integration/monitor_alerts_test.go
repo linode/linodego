@@ -600,6 +600,120 @@ func TestMonitorAlertChannel_CRUD_E2E(t *testing.T) {
 	assert.ElementsMatch(t, createOpts.Details.Email.Usernames, updatedChannel.Details.Email.Usernames)
 }
 
+func TestMonitorAlertChannelWebhook_CRUD_E2E(t *testing.T) {
+	client, teardown := createTestClient(t, "fixtures/TestMonitorAlertChannelWebhook_CRUD")
+	defer teardown()
+
+	label := "linodego-test-webhook-channel"
+	authType := linodego.WebhookAuthenticationTypeNone
+	dataCompression := linodego.WebhookDataCompressionNone
+
+	createOpts := linodego.AlertChannelCreateOptions{
+		ChannelType: linodego.WebhookAlertNotification,
+		Label:       &label,
+		Details: linodego.AlertChannelDetailsOptions{
+			Webhook: &linodego.WebhookChannelCreateOptions{
+				EndpointURL: "https://httpbin.org/post",
+				Authentication: &linodego.WebhookChannelAuthenticationCreateOptions{
+					Type: &authType,
+				},
+				DataCompression: &dataCompression,
+				CustomHeaders: []linodego.WebhookChannelCustomHeader{
+					{
+						Name:  "x-trace-id",
+						Value: "1234",
+					},
+				},
+			},
+		},
+	}
+
+	// Create the alert channel
+	channel, err := client.CreateAlertChannel(context.Background(), createOpts)
+	require.NoError(t, err)
+	require.NotNil(t, channel)
+
+	// Delete the created alert channel after the test completes
+	defer func() {
+		if channel != nil {
+			deleteAlertChannelWithRetry(t, client, channel.ID)
+		}
+	}()
+
+	assert.NotZero(t, channel.ID)
+	assert.Equal(t, label, channel.Label)
+	assert.Equal(t, createOpts.ChannelType, channel.ChannelType)
+	assert.Equal(t, linodego.UserAlertChannel, channel.Type)
+
+	require.NotNil(t, channel.Details.Webhook)
+	assert.Equal(t, createOpts.Details.Webhook.EndpointURL, channel.Details.Webhook.EndpointURL)
+	assert.Equal(t, authType, channel.Details.Webhook.Authentication.Type)
+	assert.Equal(t, dataCompression, channel.Details.Webhook.DataCompression)
+	assert.Equal(t, createOpts.Details.Webhook.CustomHeaders, channel.Details.Webhook.CustomHeaders)
+	assert.NotEmpty(t, channel.Alerts.URL)
+	assert.NotEmpty(t, channel.Alerts.Type)
+	assert.GreaterOrEqual(t, channel.Alerts.AlertCount, 0)
+	assertDateSet(t, channel.Created)
+	assertDateSet(t, channel.Updated)
+
+	// Fetch the channel via GetAlertChannel
+	fetchedChannel, err := client.GetAlertChannel(context.Background(), channel.ID)
+	require.NoError(t, err)
+	require.NotNil(t, fetchedChannel)
+
+	assert.Equal(t, channel.ID, fetchedChannel.ID)
+	assert.Equal(t, channel.Label, fetchedChannel.Label)
+	assert.Equal(t, channel.ChannelType, fetchedChannel.ChannelType)
+	assert.Equal(t, channel.Type, fetchedChannel.Type)
+	require.NotNil(t, fetchedChannel.Details.Webhook)
+	assert.Equal(t, channel.Details.Webhook.EndpointURL, fetchedChannel.Details.Webhook.EndpointURL)
+	assert.Equal(t, channel.Details.Webhook.Authentication.Type, fetchedChannel.Details.Webhook.Authentication.Type)
+	assert.Equal(t, channel.Details.Webhook.DataCompression, fetchedChannel.Details.Webhook.DataCompression)
+	assert.Equal(t, channel.Alerts.URL, fetchedChannel.Alerts.URL)
+	assert.Equal(t, channel.Alerts.Type, fetchedChannel.Alerts.Type)
+	assert.Equal(t, channel.Alerts.AlertCount, fetchedChannel.Alerts.AlertCount)
+
+	// Update the created alert channel
+	updatedLabel := "linodego-channel-updated"
+	updateOpts := linodego.AlertChannelUpdateOptions{
+		Label: &updatedLabel,
+	}
+	updatedChannel, err := client.UpdateAlertChannel(context.Background(), channel.ID, updateOpts)
+	require.NoError(t, err)
+	require.NotNil(t, updatedChannel)
+
+	assert.Equal(t, channel.ID, updatedChannel.ID)
+	assert.Equal(t, updatedLabel, updatedChannel.Label)
+	assert.Equal(t, createOpts.ChannelType, updatedChannel.ChannelType)
+}
+
+func TestVerifyAlertChannelWebhook(t *testing.T) {
+	client, teardown := createTestClient(t, "fixtures/TestVerifyAlertChannel")
+	defer teardown()
+
+	authType := linodego.WebhookAuthenticationTypeNone
+	dataCompression := linodego.WebhookDataCompressionNone
+
+	opts := linodego.WebhookChannelCreateOptions{
+		EndpointURL: "https://httpbin.org/post",
+		Authentication: &linodego.WebhookChannelAuthenticationCreateOptions{
+			Type: &authType,
+		},
+		DataCompression: &dataCompression,
+		CustomHeaders: []linodego.WebhookChannelCustomHeader{{
+			Name:  "x-trace-id",
+			Value: "1234",
+		}},
+	}
+
+	resp, err := client.VerifyAlertChannel(context.Background(), opts)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+
+	assert.GreaterOrEqual(t, resp.Webhook.HTTPStatus, 0)
+	assert.NotEmpty(t, resp.Webhook.Response)
+}
+
 func TestMonitorAlertChannel_ListAlerts(t *testing.T) {
 	client, teardown := createTestClient(t, "fixtures/TestMonitorAlertChannel_ListAlerts")
 	defer teardown()
