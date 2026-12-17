@@ -6,13 +6,25 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"regexp"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/dnaeon/go-vcr/recorder"
 	"github.com/linode/linodego/v3"
+	"github.com/linode/linodego/v3/internal/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+)
+
+const (
+	testCustomHTTPSEndpointURL        = "https://pl-labkrk-2-https-server-dev.cloud-streams-dev.akadns.net/stream-custom-https-server-api/logs/no-auth"
+	testCustomHTTPSContentType        = "application/json"
+	testCustomHTTPSUpdatedContentType = "application/json; charset=utf-8"
+	testCustomHTTPSDataCompression    = "gzip"
+	testCustomHTTPSHeaderName         = "X-Logs-Custom-Path"
+	testCustomHTTPSHeaderValue        = "linodego-e2e-test"
 )
 
 // requireACLPLogsStreamTests skips the test if RUN_ACLP_LOGS_STREAM_TESTS is not set.
@@ -38,6 +50,34 @@ func requireLogStreamQuotasTests(t *testing.T) {
 	}
 }
 
+// requireTrafficPeakDestinationTests skips live TrafficPeak tests unless explicitly enabled.
+func requireTrafficPeakDestinationTests(t *testing.T) {
+	t.Helper()
+	if testingMode == recorder.ModeReplaying {
+		return
+	}
+
+	val := os.Getenv("RUN_TRAFFIC_PEAK_DESTINATION_TESTS")
+	if val != "yes" && val != "true" {
+		t.Skipf("RUN_TRAFFIC_PEAK_DESTINATION_TESTS must be set to 'yes' or 'true' to run TrafficPeak tests")
+	}
+}
+
+// requireCustomHTTPSDestinationTests skips live Custom HTTPS integration tests
+// unless they are explicitly enabled.
+func requireCustomHTTPSDestinationTests(t *testing.T) {
+	t.Helper()
+
+	if testingMode == recorder.ModeReplaying {
+		return
+	}
+
+	val := os.Getenv("RUN_CUSTOM_HTTPS_DESTINATION_TESTS")
+	if val != "yes" && val != "true" {
+		t.Skipf("RUN_CUSTOM_HTTPS_DESTINATION_TESTS must be set to 'yes' or 'true' to run Custom HTTPS tests")
+	}
+}
+
 // creates a object storage and access keys for use in tests
 func setupObjectStorageForLogs(t *testing.T, client *linodego.Client) (*linodego.ObjectStorageBucket, *linodego.ObjectStorageKey, func()) {
 	t.Helper()
@@ -51,7 +91,7 @@ func setupObjectStorageForLogs(t *testing.T, client *linodego.Client) (*linodego
 		Region:      regions[0],
 		Label:       testLabel(),
 		ACL:         "private",
-		CorsEnabled: linodego.Pointer(false),
+		CorsEnabled: new(false),
 	})
 	if err != nil {
 		t.Fatalf("Error creating storage bucket, got error %v", err)
@@ -159,6 +199,141 @@ func setupLogsDestination(t *testing.T, fixturesYaml string) (*linodego.Client, 
 	}
 
 	return client, dest, storageKey, teardown
+}
+
+// setupHTTPLogsDestination creates either a TrafficPeak or Custom HTTPS
+// destination and returns a teardown that tolerates deletion by the test itself.
+func setupHTTPLogsDestination(
+	t *testing.T,
+	fixturesYaml string,
+	destinationType linodego.LogsDestinationType,
+	details any,
+) (*linodego.Client, *linodego.LogsDestination, func()) {
+	t.Helper()
+
+	client, fixtureTeardown := createTestClient(t, fixturesYaml)
+	logger := testutil.CreateLogger()
+	logger.L.SetOutput(destinationRedactingLogWriter{output: os.Stderr})
+	client.SetLogger(logger)
+	destination, err := client.CreateLogsDestination(context.Background(), linodego.LogsDestinationCreateOptions{
+		Label:   testLabel(),
+		Type:    destinationType,
+		Details: details,
+	})
+	if err != nil {
+		fixtureTeardown()
+	}
+	require.NoError(t, err)
+	require.NotNil(t, destination)
+
+	teardown := func() {
+		defer fixtureTeardown()
+
+		_, err := client.GetLogsDestination(context.Background(), destination.ID)
+		if apiErr, ok := err.(*linodego.Error); ok && apiErr.Code == http.StatusNotFound {
+			return
+		}
+		if err != nil {
+			t.Errorf("failed to check destination before cleanup: %v", err)
+		}
+		if err := client.DeleteLogsDestination(context.Background(), destination.ID); err != nil {
+			t.Errorf("failed to delete logs destination: %v", err)
+		}
+	}
+
+	return client, destination, teardown
+}
+
+const jsonStringPattern = `"(?:[^"\\]|\\.)*"`
+
+var sensitiveDestinationFields = []string{
+	"endpoint_url",
+	"basic_authentication_user",
+	"basic_authentication_password",
+}
+
+var sensitiveDestinationFieldPattern = regexp.MustCompile(
+	`("(?:` + strings.Join(sensitiveDestinationFields, "|") + `)"\s*:\s*)` + jsonStringPattern,
+)
+
+type destinationRedactingLogWriter struct {
+	output io.Writer
+}
+
+func (w destinationRedactingLogWriter) Write(p []byte) (int, error) {
+	message := strings.TrimSuffix(string(p), "\n")
+	message = sensitiveDestinationFieldPattern.ReplaceAllString(message, `${1}"[REDACTED]"`)
+	// Keep each log entry on one line, as the SDK logger does.
+	message = strings.NewReplacer("\r\n", `\n`, "\r", `\n`, "\n", `\n`).Replace(message)
+	if _, err := fmt.Fprintln(w.output, message); err != nil {
+		return 0, err
+	}
+	return len(p), nil
+}
+
+func setupTrafficPeakLogsDestination(
+	t *testing.T,
+	fixturesYaml string,
+) (*linodego.Client, *linodego.LogsDestination, func()) {
+	t.Helper()
+	requireTrafficPeakDestinationTests(t)
+
+	if testingMode == recorder.ModeReplaying {
+		// go-vcr falls back to live recording when the cassette is missing.
+		require.FileExists(t, fixturesYaml+".yaml")
+	}
+
+	return setupHTTPLogsDestination(
+		t,
+		fixturesYaml,
+		linodego.LogsDestinationTypeTrafficPeak,
+		trafficPeakDestinationDetails(t),
+	)
+}
+
+func trafficPeakDestinationDetails(t *testing.T) linodego.LogsDestinationTrafficPeakDetailsCreateOptions {
+	t.Helper()
+
+	details := linodego.LogsDestinationTrafficPeakDetailsCreateOptions{
+		ContentType:     new("application/json"),
+		DataCompression: new("None"),
+	}
+	if testingMode != recorder.ModeReplaying {
+		details.EndpointURL = os.Getenv("TRAFFIC_PEAK_ENDPOINT_URL")
+		details.Authentication.Details = linodego.LogsDestinationTrafficPeakBasicAuthDetails{
+			Username: os.Getenv("TRAFFIC_PEAK_USERNAME"),
+			Password: os.Getenv("TRAFFIC_PEAK_PASSWORD"),
+		}
+		require.NotEmpty(t, details.EndpointURL, "TRAFFIC_PEAK_ENDPOINT_URL must be set")
+		require.NotEmpty(t, details.Authentication.Details.Username, "TRAFFIC_PEAK_USERNAME must be set")
+		require.NotEmpty(t, details.Authentication.Details.Password, "TRAFFIC_PEAK_PASSWORD must be set")
+	}
+	return details
+}
+
+func setupCustomHTTPSLogsDestination(
+	t *testing.T,
+	fixturesYaml string,
+) (*linodego.Client, *linodego.LogsDestination, func()) {
+	t.Helper()
+	requireCustomHTTPSDestinationTests(t)
+
+	return setupHTTPLogsDestination(
+		t,
+		fixturesYaml,
+		linodego.LogsDestinationTypeCustomHTTPS,
+		linodego.LogsDestinationCustomHTTPSDetailsCreateOptions{
+			EndpointURL: testCustomHTTPSEndpointURL,
+			Authentication: &linodego.LogsDestinationCustomHTTPSAuthDetails{
+				Type: linodego.LogsDestinationCustomHTTPSAuthTypeNone,
+			},
+			ContentType:     testCustomHTTPSContentType,
+			DataCompression: testCustomHTTPSDataCompression,
+			CustomHeaders: []linodego.LogsDestinationCustomHTTPSHeader{
+				{Name: testCustomHTTPSHeaderName, Value: testCustomHTTPSHeaderValue},
+			},
+		},
+	)
 }
 
 func testLabel() string {
@@ -373,6 +548,248 @@ func TestLogsDestination_UpdateAndHistory(t *testing.T) {
 
 	assert.Equal(t, dest.Label, v1.Label)
 	assert.Equal(t, newLabel, v2.Label)
+}
+
+func TestLogsDestination_TrafficPeakCreate(t *testing.T) {
+	_, destination, teardown := setupTrafficPeakLogsDestination(t, "fixtures/TestLogsDestination_TrafficPeakCreate")
+	defer teardown()
+
+	assert.Equal(t, linodego.LogsDestinationTypeTrafficPeak, destination.Type)
+	assert.NotEmpty(t, destination.Details.EndpointURL)
+	if testingMode != recorder.ModeReplaying {
+		endpointURL := trafficPeakDestinationDetails(t).EndpointURL
+		assert.True(t,
+			strings.TrimSuffix(endpointURL, "/") == strings.TrimSuffix(destination.Details.EndpointURL, "/"),
+			"created destination endpoint must match TRAFFIC_PEAK_ENDPOINT_URL",
+		)
+	}
+	assert.Equal(t, "application/json", destination.Details.ContentType)
+	assert.Equal(t, "None", destination.Details.DataCompression)
+}
+
+func TestLogsDestination_TrafficPeakGet(t *testing.T) {
+	client, destination, teardown := setupTrafficPeakLogsDestination(t, "fixtures/TestLogsDestination_TrafficPeakGet")
+	defer teardown()
+
+	fetched, err := client.GetLogsDestination(context.Background(), destination.ID)
+	require.NoError(t, err)
+	assert.Equal(t, destination.ID, fetched.ID)
+	assert.Equal(t, linodego.LogsDestinationTypeTrafficPeak, fetched.Type)
+	assert.True(t, destination.Details.EndpointURL == fetched.Details.EndpointURL, "fetched destination endpoint must match the created endpoint")
+}
+
+func TestLogsDestination_TrafficPeakList(t *testing.T) {
+	client, destination, teardown := setupTrafficPeakLogsDestination(t, "fixtures/TestLogsDestination_TrafficPeakList")
+	defer teardown()
+
+	destinations, err := client.ListLogsDestinations(context.Background(), &linodego.ListOptions{
+		Filter: fmt.Sprintf(`{"id":%d}`, destination.ID),
+	})
+	require.NoError(t, err)
+	require.Len(t, destinations, 1)
+	assert.Equal(t, destination.ID, destinations[0].ID)
+	assert.Equal(t, linodego.LogsDestinationTypeTrafficPeak, destinations[0].Type)
+}
+
+func TestLogsDestination_TrafficPeakUpdateAndHistory(t *testing.T) {
+	client, destination, teardown := setupTrafficPeakLogsDestination(t, "fixtures/TestLogsDestination_TrafficPeakUpdateAndHistory")
+	defer teardown()
+
+	updatedLabel := destination.Label + "-updated"
+	details := trafficPeakDestinationDetails(t)
+	updated, err := client.UpdateLogsDestination(context.Background(), destination.ID, linodego.LogsDestinationUpdateOptions{
+		Label: updatedLabel,
+		Details: &linodego.LogsDestinationTrafficPeakDetailsUpdateOptions{
+			EndpointURL:     &details.EndpointURL,
+			Authentication:  &details.Authentication,
+			ContentType:     details.ContentType,
+			DataCompression: details.DataCompression,
+		},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, updatedLabel, updated.Label)
+	assert.Equal(t, destination.Details.ContentType, updated.Details.ContentType)
+	assert.Equal(t, destination.Details.DataCompression, updated.Details.DataCompression)
+	assert.True(t, destination.Details.EndpointURL == updated.Details.EndpointURL, "updated destination endpoint must match the created endpoint")
+
+	history, err := client.ListLogsDestinationHistory(context.Background(), destination.ID, nil)
+	require.NoError(t, err)
+	require.Greater(t, updated.Version, destination.Version)
+	labelsByVersion := make(map[int]string, len(history))
+	for _, snapshot := range history {
+		labelsByVersion[snapshot.Version] = snapshot.Label
+	}
+	assert.Equal(t, destination.Label, labelsByVersion[destination.Version])
+	assert.Equal(t, updatedLabel, labelsByVersion[updated.Version])
+}
+
+func TestLogsDestination_TrafficPeakDelete(t *testing.T) {
+	client, destination, teardown := setupTrafficPeakLogsDestination(t, "fixtures/TestLogsDestination_TrafficPeakDelete")
+	defer teardown()
+
+	require.NoError(t, client.DeleteLogsDestination(context.Background(), destination.ID))
+	_, err := client.GetLogsDestination(context.Background(), destination.ID)
+	require.Error(t, err)
+	apiErr, ok := err.(*linodego.Error)
+	require.True(t, ok)
+	assert.Equal(t, http.StatusNotFound, apiErr.Code)
+}
+
+func TestLogsDestination_CustomHTTPSCreate(t *testing.T) {
+	_, destination, teardown := setupCustomHTTPSLogsDestination(t, "fixtures/TestLogsDestination_CustomHTTPSCreate")
+	defer teardown()
+
+	assert.Equal(t, linodego.LogsDestinationTypeCustomHTTPS, destination.Type)
+	assert.Equal(t, testCustomHTTPSEndpointURL, destination.Details.EndpointURL)
+	assert.Equal(t, testCustomHTTPSContentType, destination.Details.ContentType)
+	assert.Equal(t, testCustomHTTPSDataCompression, destination.Details.DataCompression)
+	require.NotNil(t, destination.Details.Authentication)
+	assert.Equal(t, linodego.LogsDestinationCustomHTTPSAuthTypeNone, destination.Details.Authentication.Type)
+	assert.Nil(t, destination.Details.Authentication.Details)
+}
+
+func TestLogsDestination_CustomHTTPSGet(t *testing.T) {
+	client, destination, teardown := setupCustomHTTPSLogsDestination(t, "fixtures/TestLogsDestination_CustomHTTPSGet")
+	defer teardown()
+
+	fetched, err := client.GetLogsDestination(context.Background(), destination.ID)
+	require.NoError(t, err)
+	assert.Equal(t, destination.ID, fetched.ID)
+	assert.Equal(t, linodego.LogsDestinationTypeCustomHTTPS, fetched.Type)
+	assert.Equal(t, testCustomHTTPSEndpointURL, fetched.Details.EndpointURL)
+	require.NotNil(t, fetched.Details.Authentication)
+	assert.Equal(t, linodego.LogsDestinationCustomHTTPSAuthTypeNone, fetched.Details.Authentication.Type)
+}
+
+func TestLogsDestination_CustomHTTPSList(t *testing.T) {
+	client, destination, teardown := setupCustomHTTPSLogsDestination(t, "fixtures/TestLogsDestination_CustomHTTPSList")
+	defer teardown()
+
+	destinations, err := client.ListLogsDestinations(context.Background(), &linodego.ListOptions{
+		Filter: fmt.Sprintf(`{"id":%d}`, destination.ID),
+	})
+	require.NoError(t, err)
+	require.Len(t, destinations, 1)
+	assert.Equal(t, destination.ID, destinations[0].ID)
+	assert.Equal(t, linodego.LogsDestinationTypeCustomHTTPS, destinations[0].Type)
+	assert.Equal(t, testCustomHTTPSEndpointURL, destinations[0].Details.EndpointURL)
+}
+
+func TestLogsDestination_CustomHTTPSUpdateAndHistory(t *testing.T) {
+	client, destination, teardown := setupCustomHTTPSLogsDestination(t, "fixtures/TestLogsDestination_CustomHTTPSUpdateAndHistory")
+	defer teardown()
+
+	updatedLabel := destination.Label + "-updated"
+	updated, err := client.UpdateLogsDestination(context.Background(), destination.ID, linodego.LogsDestinationUpdateOptions{
+		Label: updatedLabel,
+		Details: &linodego.LogsDestinationCustomHTTPSDetailsUpdateOptions{
+			ContentType: testCustomHTTPSUpdatedContentType,
+			EndpointURL: testCustomHTTPSEndpointURL,
+			Authentication: &linodego.LogsDestinationCustomHTTPSAuthDetails{
+				Type: linodego.LogsDestinationCustomHTTPSAuthTypeNone,
+			},
+			DataCompression: testCustomHTTPSDataCompression,
+			CustomHeaders: []linodego.LogsDestinationCustomHTTPSHeader{
+				{Name: testCustomHTTPSHeaderName, Value: testCustomHTTPSHeaderValue},
+			},
+		},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, updatedLabel, updated.Label)
+	assert.Equal(t, testCustomHTTPSUpdatedContentType, updated.Details.ContentType)
+	assert.Equal(t, testCustomHTTPSEndpointURL, updated.Details.EndpointURL)
+
+	history, err := client.ListLogsDestinationHistory(context.Background(), destination.ID, nil)
+	require.NoError(t, err)
+	assert.GreaterOrEqual(t, len(history), 2)
+}
+
+func TestLogsDestination_CustomHTTPSDelete(t *testing.T) {
+	client, destination, teardown := setupCustomHTTPSLogsDestination(t, "fixtures/TestLogsDestination_CustomHTTPSDelete")
+	defer teardown()
+
+	require.NoError(t, client.DeleteLogsDestination(context.Background(), destination.ID))
+	_, err := client.GetLogsDestination(context.Background(), destination.ID)
+	require.Error(t, err)
+	apiErr, ok := err.(*linodego.Error)
+	require.True(t, ok)
+	assert.Equal(t, http.StatusNotFound, apiErr.Code)
+}
+
+type setupHTTPLogsDestinationFunc func(
+	t *testing.T,
+	fixturesYaml string,
+) (*linodego.Client, *linodego.LogsDestination, func())
+
+func testLogStreamHTTPDestination(
+	t *testing.T,
+	fixturesYaml string,
+	setupDestination setupHTTPLogsDestinationFunc,
+	expectedType linodego.StreamDestinationType,
+) {
+	t.Helper()
+	requireACLPLogsStreamTests(t)
+
+	client, destination, destinationTeardown := setupDestination(t, fixturesYaml)
+	defer destinationTeardown()
+
+	requireNoExistingStreams(t, client)
+
+	stream, err := client.CreateLogStream(context.Background(), linodego.StreamCreateOptions{
+		Destinations: []int{destination.ID},
+		Label:        fmt.Sprintf("go-test-http-destination-stream-%d", time.Now().UnixNano()),
+		Type:         linodego.StreamTypeAuditLogs,
+	})
+	require.NoError(t, err)
+	require.NotNil(t, stream)
+
+	provisioningComplete := false
+	defer func() {
+		if !provisioningComplete {
+			// Deletion can silently fail while the stream is still provisioning.
+			if _, err := waitForLogStreamProvisioned(context.Background(), client, stream.ID, 60, 3600); err != nil {
+				if apiErr, ok := err.(*linodego.Error); ok && apiErr.Code == http.StatusNotFound {
+					return
+				}
+				t.Logf("failed waiting for HTTP destination stream to stabilize before deletion: %v", err)
+			}
+		}
+		if err := client.DeleteLogStream(context.Background(), stream.ID); err != nil {
+			if apiErr, ok := err.(*linodego.Error); !ok || apiErr.Code != http.StatusNotFound {
+				t.Errorf("failed to delete HTTP destination stream: %v", err)
+			}
+			return
+		}
+		if err := waitForLogStreamDeleted(context.Background(), client, stream.ID, 60, 3600); err != nil {
+			t.Errorf("failed waiting for HTTP destination stream deletion: %v", err)
+		}
+	}()
+
+	provisioned, err := waitForLogStreamProvisioned(context.Background(), client, stream.ID, 60, 3600)
+	require.NoError(t, err)
+	provisioningComplete = true
+	require.Len(t, provisioned.Destinations, 1)
+	assert.Equal(t, destination.ID, provisioned.Destinations[0].ID)
+	assert.Equal(t, expectedType, provisioned.Destinations[0].Type)
+	assert.True(t, destination.Details.EndpointURL == provisioned.Destinations[0].Details.EndpointURL, "stream destination endpoint must match the created endpoint")
+}
+
+func TestLogStream_TrafficPeakDestination(t *testing.T) {
+	testLogStreamHTTPDestination(
+		t,
+		"fixtures/TestLogStream_TrafficPeakDestination",
+		setupTrafficPeakLogsDestination,
+		linodego.StreamDestinationTypeTrafficPeak,
+	)
+}
+
+func TestLogStream_CustomHTTPSDestination(t *testing.T) {
+	testLogStreamHTTPDestination(
+		t,
+		"fixtures/TestLogStream_CustomHTTPSDestination",
+		setupCustomHTTPSLogsDestination,
+		linodego.StreamDestinationTypeCustomHTTPS,
+	)
 }
 
 func TestLogsDestination_Create_InvalidSecret(t *testing.T) {
