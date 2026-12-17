@@ -316,10 +316,17 @@ func TestCreateLogsDestination_TrafficPeak(t *testing.T) {
 }
 
 func TestUpdateLogsDestination_TrafficPeak(t *testing.T) {
-	endpointURL := "https://example.com/v2"
 	opts := linodego.LogsDestinationUpdateOptions{
 		Details: &linodego.LogsDestinationTrafficPeakDetailsUpdateOptions{
-			EndpointURL: &endpointURL,
+			EndpointURL: new("https://example.com/v2"),
+			Authentication: &linodego.LogsDestinationTrafficPeakAuthDetails{
+				Details: linodego.LogsDestinationTrafficPeakBasicAuthDetails{
+					Username: "fixture-user",
+					Password: "fixture-password",
+				},
+			},
+			ContentType:     new("application/json"),
+			DataCompression: new("None"),
 		},
 	}
 
@@ -327,7 +334,15 @@ func TestUpdateLogsDestination_TrafficPeak(t *testing.T) {
 	assert.NoError(t, err)
 	assert.JSONEq(t, `{
 		"details": {
-			"endpoint_url": "https://example.com/v2"
+			"endpoint_url": "https://example.com/v2",
+			"authentication": {
+				"details": {
+					"basic_authentication_user": "fixture-user",
+					"basic_authentication_password": "fixture-password"
+				}
+			},
+			"content_type": "application/json",
+			"data_compression": "None"
 		}
 	}`, string(requestJSON))
 }

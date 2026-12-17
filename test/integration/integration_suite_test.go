@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -113,25 +114,28 @@ func testRecorder(t *testing.T, fixturesYaml string, testingMode recorder.Mode, 
 		return nil
 	})
 
-	r.AddSaveFilter(func(i *cassette.Interaction) error {
-		// Sanitize credentials only when saving to cassette, so that real access/secret
-		// keys are available to test code during recording (e.g. for creating a
-		// LogsDestination that requires valid object-storage credentials).
+	sensitiveFields := []string{
+		"access_key",
+		"secret_key",
+		"access_key_id",
+		"access_key_secret",
+		"basic_authentication_user",
+		"basic_authentication_password",
+		"created_by",
+		"updated_by",
+		"client_ca_certificate",
+		"client_certificate",
+		"client_private_key",
+	}
+	// TrafficPeak endpoint URLs can contain receiver credentials in the query string.
+	if strings.Contains(filepath.Base(fixturesYaml), "TrafficPeak") {
+		sensitiveFields = append(sensitiveFields, "endpoint_url")
+	}
 
-		// LogsDestination fields that may contain sensitive information
-		for _, field := range []string{
-			"access_key",
-			"secret_key",
-			"access_key_id",
-			"access_key_secret",
-			"basic_authentication_user",
-			"basic_authentication_password",
-			"created_by",
-			"updated_by",
-			"client_ca_certificate",
-			"client_certificate",
-			"client_private_key",
-		} {
+	r.AddSaveFilter(func(i *cassette.Interaction) error {
+		// Keep the values available to test code until the cassette is saved.
+		i.Response.Headers.Del("Akamai-Internal-Account")
+		for _, field := range sensitiveFields {
 			re := regexp.MustCompile(fmt.Sprintf(`"%s":\s*"([^"\\]|\\.)*"`, field))
 			replacement := fmt.Sprintf(`"%s": "[SANITIZED]"`, field)
 			i.Response.Body = re.ReplaceAllString(i.Response.Body, replacement)
