@@ -2,6 +2,7 @@ package linodego
 
 import (
 	"context"
+	"net/url"
 )
 
 type ObjectStorageObjectURLCreateOptions struct {
@@ -37,7 +38,9 @@ func (c *Client) CreateObjectStorageObjectURL(
 }
 
 func (c *Client) GetObjectStorageObjectACLConfig(ctx context.Context, regionID, label, object string) (*ObjectStorageObjectACLConfig, error) {
-	e := formatAPIPath("object-storage/buckets/%s/%s/object-acl?name=%s", regionID, label, object)
+	e := formatAPIPath("object-storage/buckets/%s/%s/object-acl", regionID, label)
+	e += "?name=" + url.QueryEscape(object)
+
 	return doGETRequest[ObjectStorageObjectACLConfig](ctx, c, e)
 }
 
