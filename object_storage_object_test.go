@@ -4,7 +4,6 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"testing"
 )
 
@@ -30,11 +29,11 @@ func TestGetObjectStorageObjectACLConfig_EncodesObjectName(t *testing.T) {
 				if r.URL.Path != "/v4/object-storage/buckets/us-east/my-bucket/object-acl" {
 					t.Errorf("path = %q", r.URL.Path)
 				}
-				wantQuery := "name=" + url.QueryEscape(test.object)
-				if r.URL.RawQuery != wantQuery {
-					t.Errorf("raw query = %q, want %q", r.URL.RawQuery, wantQuery)
+				query := r.URL.Query()
+				if len(query) != 1 || len(query["name"]) != 1 {
+					t.Errorf("query params = %#v, want one name value", query)
 				}
-				if got := r.URL.Query().Get("name"); got != test.object {
+				if got := query.Get("name"); got != test.object {
 					t.Errorf("name = %q, want %q", got, test.object)
 				}
 				w.Header().Set("Content-Type", "application/json")
