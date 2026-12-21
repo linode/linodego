@@ -2,7 +2,10 @@ package linodego
 
 import (
 	"context"
+	"encoding/json"
 	"time"
+
+	"github.com/linode/linodego/v3/internal/parseabletime"
 )
 
 // NFSSnapshotFrequency is the interval between snapshots created by a schedule, as a duration string.
@@ -35,6 +38,7 @@ const (
 // NFSSnapshotPolicy represents the singleton policy that controls scheduled automatic snapshots
 // of an NFS Filesystem.
 type NFSSnapshotPolicy struct {
+	Created      *time.Time              `json:"-"`
 	FilesystemID int                     `json:"filesystem_id"`
 	Status       NFSSnapshotPolicyStatus `json:"status"`
 	// Enabled indicates whether automatic snapshot creation is active.
@@ -43,6 +47,7 @@ type NFSSnapshotPolicy struct {
 	Prefix string `json:"prefix"`
 	// Schedules contains at most 4 entries.
 	Schedules []NFSSnapshotScheduleEntry `json:"schedules"`
+	Updated   *time.Time                 `json:"-"`
 }
 
 // NFSSnapshotScheduleEntry represents a single schedule within an NFS Snapshot Policy.
@@ -68,43 +73,44 @@ type NFSSnapshotPolicyUpdateOptions struct {
 	Schedules *[]NFSSnapshotScheduleEntry `json:"schedules,omitzero"`
 }
 
+// UnmarshalJSON implements json.Unmarshaler.
+func (n *NFSSnapshotPolicy) UnmarshalJSON(b []byte) error {
+	type Mask NFSSnapshotPolicy
+
+	p := struct {
+		*Mask
+
+		Created *parseabletime.ParseableTime `json:"created"`
+		Updated *parseabletime.ParseableTime `json:"updated"`
+	}{
+		Mask: (*Mask)(n),
+	}
+
+	if err := json.Unmarshal(b, &p); err != nil {
+		return err
+	}
+
+	n.Created = (*time.Time)(p.Created)
+	n.Updated = (*time.Time)(p.Updated)
+
+	return nil
+}
+
 // GetNFSSnapshotPolicy returns the NFS Snapshot Policy of an NFS Filesystem.
 // A 404 is returned if no policy has been configured. This endpoint requires the v4beta API.
-func (c *Client) GetNFSSnapshotPolicy(
-	ctx context.Context,
-	spaceID int,
-	filesystemID int,
-) (*NFSSnapshotPolicy, error) {
-	return doGETRequest[NFSSnapshotPolicy](
-		ctx,
-		c,
-		formatAPIPath("nfs/spaces/%d/filesystems/%d/snapshot-policy", spaceID, filesystemID),
-	)
+func (c *Client) GetNFSSnapshotPolicy(ctx context.Context, spaceID int, filesystemID int) (*NFSSnapshotPolicy, error) {
+	return doGETRequest[NFSSnapshotPolicy](ctx, c, formatAPIPath("nfs/spaces/%d/filesystems/%d/snapshot-policy", spaceID, filesystemID))
 }
 
 // UpsertNFSSnapshotPolicy creates or updates the NFS Snapshot Policy of an NFS Filesystem.
 // This endpoint requires the v4beta API.
-func (c *Client) UpsertNFSSnapshotPolicy(
-	ctx context.Context,
-	spaceID int,
-	filesystemID int,
-	opts NFSSnapshotPolicyUpdateOptions,
-) (*NFSSnapshotPolicy, error) {
-	return doPUTRequest[NFSSnapshotPolicy](
-		ctx,
-		c,
-		formatAPIPath("nfs/spaces/%d/filesystems/%d/snapshot-policy", spaceID, filesystemID),
-		opts,
-	)
+func (c *Client) UpsertNFSSnapshotPolicy(ctx context.Context, spaceID int, filesystemID int, opts NFSSnapshotPolicyUpdateOptions) (*NFSSnapshotPolicy, error) {
+	return doPUTRequest[NFSSnapshotPolicy](ctx, c, formatAPIPath("nfs/spaces/%d/filesystems/%d/snapshot-policy", spaceID, filesystemID), opts)
 }
 
 // DeleteNFSSnapshotPolicy deletes the NFS Snapshot Policy of an NFS Filesystem.
 // Snapshots already created by the policy are not deleted and expire on their own schedule.
 // This endpoint requires the v4beta API.
 func (c *Client) DeleteNFSSnapshotPolicy(ctx context.Context, spaceID int, filesystemID int) error {
-	return doDELETERequest(
-		ctx,
-		c,
-		formatAPIPath("nfs/spaces/%d/filesystems/%d/snapshot-policy", spaceID, filesystemID),
-	)
+	return doDELETERequest(ctx, c, formatAPIPath("nfs/spaces/%d/filesystems/%d/snapshot-policy", spaceID, filesystemID))
 }
