@@ -52,7 +52,7 @@ func createInstanceWithReservedIP(
 		Label:    "go-test-ins-reserved-ip-" + randLabel(),
 		Region:   getRegionsWithCaps(t, client, []linodego.RegionCapability{linodego.CapabilityLinodes, linodego.CapabilityCloudFirewall})[0],
 		Type:     "g6-nanode-1",
-		Booted:   new(false),
+		Booted:   linodego.Pointer(false),
 		Image:    "linode/alpine3.23",
 		RootPass: randPassword(),
 		Interfaces: []linodego.InstanceConfigInterfaceCreateOptions{

@@ -101,7 +101,7 @@ func TestLKECluster_Enterprise_BYOVPC_smoke(t *testing.T) {
 		options.Region = region
 		options.IPv6 = []linodego.VPCCreateOptionsIPv6{
 			{
-				Range: new("/52"),
+				Range: linodego.Pointer("/52"),
 			},
 		}
 	}}...)
@@ -111,8 +111,8 @@ func TestLKECluster_Enterprise_BYOVPC_smoke(t *testing.T) {
 		createOpts.Tier = "enterprise"
 		createOpts.Region = region
 		createOpts.K8sVersion = ""
-		createOpts.VpcID = new(vpc.ID)
-		createOpts.StackType = new(linodego.LKEClusterDualStack)
+		createOpts.VpcID = linodego.Pointer(vpc.ID)
+		createOpts.StackType = linodego.Pointer(linodego.LKEClusterDualStack)
 	}},
 		"fixtures/TestLKECluster_Enterprise_BYOVPC_smoke")
 	if err != nil {

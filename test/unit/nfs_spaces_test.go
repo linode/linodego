@@ -49,8 +49,8 @@ func TestNFSSpace_Create(t *testing.T) {
 	client := createMockClient(t)
 	opts := linodego.NFSSpaceCreateOptions{
 		Label:       "production-space",
-		Description: new("Test NFS Space"),
-		Tags:        new([]string{"production"}),
+		Description: linodego.Pointer("Test NFS Space"),
+		Tags:        linodego.Pointer([]string{"production"}),
 	}
 
 	httpmock.RegisterRegexpResponder(
@@ -70,9 +70,9 @@ func TestNFSSpace_Update(t *testing.T) {
 
 	client := createMockClient(t)
 	opts := linodego.NFSSpaceUpdateOptions{
-		Label:       new("production-space"),
-		Description: new("Test NFS Space"),
-		Tags:        new([]string{"production"}),
+		Label:       linodego.Pointer("production-space"),
+		Description: linodego.Pointer("Test NFS Space"),
+		Tags:        linodego.Pointer([]string{"production"}),
 	}
 
 	httpmock.RegisterRegexpResponder(

@@ -20,7 +20,7 @@ var testLKENodePoolCreateOpts = linodego.LKENodePoolCreateOptions{
 		},
 	},
 	Tags:           []string{"testing"},
-	DiskEncryption: new(linodego.InstanceDiskEncryptionEnabled),
+	DiskEncryption: linodego.Pointer(linodego.InstanceDiskEncryptionEnabled),
 }
 
 func TestLKENodePool_GetMissing(t *testing.T) {
@@ -320,8 +320,8 @@ func setupLKENodePool(
 }
 
 func TestLKEEnterpriseNodePoolK8sUpgrade_Get(t *testing.T) {
-	testLKENodePoolCreateOpts.K8sVersion = new("v1.31.1+lke4")
-	testLKENodePoolCreateOpts.UpdateStrategy = new(linodego.LKENodePoolRollingUpdate)
+	testLKENodePoolCreateOpts.K8sVersion = linodego.Pointer("v1.31.1+lke4")
+	testLKENodePoolCreateOpts.UpdateStrategy = linodego.Pointer(linodego.LKENodePoolRollingUpdate)
 
 	_, _, nodePool, teardown, err := setupLKEEnterpriseNodePool(t, "fixtures/TestLKENodeEnterprisePoolNode_Get", &testLKENodePoolCreateOpts)
 	if err != nil {
@@ -339,8 +339,8 @@ func TestLKEEnterpriseNodePoolK8sUpgrade_Get(t *testing.T) {
 }
 
 func TestLKEEnterpriseNodePoolK8sUpgrade_Update(t *testing.T) {
-	testLKENodePoolCreateOpts.K8sVersion = new("v1.31.1+lke4")
-	testLKENodePoolCreateOpts.UpdateStrategy = new(linodego.LKENodePoolRollingUpdate)
+	testLKENodePoolCreateOpts.K8sVersion = linodego.Pointer("v1.31.1+lke4")
+	testLKENodePoolCreateOpts.UpdateStrategy = linodego.Pointer(linodego.LKENodePoolRollingUpdate)
 
 	client, lkeCluster, nodePool, teardown, err := setupLKEEnterpriseNodePool(t, "fixtures/TestLKENodeEnterprisePoolNode_Update", &testLKENodePoolCreateOpts)
 	if err != nil {
@@ -349,7 +349,7 @@ func TestLKEEnterpriseNodePoolK8sUpgrade_Update(t *testing.T) {
 	defer teardown()
 
 	updated, err := client.UpdateLKENodePool(context.TODO(), lkeCluster.ID, nodePool.ID, linodego.LKENodePoolUpdateOptions{
-		UpdateStrategy: new(linodego.LKENodePoolOnRecycle),
+		UpdateStrategy: linodego.Pointer(linodego.LKENodePoolOnRecycle),
 	})
 	if err != nil {
 		t.Errorf("Failed to update LKE node pool update strategy: %v", err.Error())

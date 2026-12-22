@@ -15,8 +15,8 @@ const nfsSpaceLabelPrefix = "go-test-nfs-space-"
 func getNFSSpaceCreateOptions() linodego.NFSSpaceCreateOptions {
 	return linodego.NFSSpaceCreateOptions{
 		Label:       nfsSpaceLabelPrefix + randLabel(),
-		Description: new("Test description"),
-		Tags:        new([]string{"testing"}),
+		Description: linodego.Pointer("Test description"),
+		Tags:        linodego.Pointer([]string{"testing"}),
 	}
 }
 
@@ -50,7 +50,7 @@ func verifyNFSSpace(t *testing.T, space *linodego.NFSSpace, createOpts linodego.
 	t.Helper()
 	assert.Contains(t, space.Label, nfsSpaceLabelPrefix)
 	assert.Equal(t, createOpts.Description, space.Description)
-	assert.Equal(t, createOpts.Tags, new(space.Tags))
+	assert.Equal(t, createOpts.Tags, linodego.Pointer(space.Tags))
 	assert.NotNil(t, space.Status)
 	assertDateSet(t, space.Created)
 	assertDateSet(t, space.Updated)
@@ -91,22 +91,22 @@ func TestNFSSpace_List(t *testing.T) {
 	spaceList, err := client.ListNFSSpaces(context.Background(), &linodego.ListOptions{Filter: string(filter)})
 	require.NoErrorf(t, err, "Error listing NFS Spaces: %v", err)
 	assert.Len(t, spaceList, 1)
-	verifyNFSSpace(t, new(spaceList[0]), createOpts)
+	verifyNFSSpace(t, linodego.Pointer(spaceList[0]), createOpts)
 }
 
 func TestNFSSpace_Update(t *testing.T) {
 	client, space, _ := setupNFSSpace(t, "fixtures/TestNFSSpace_Update")
 
 	updateOpts := space.GetUpdateOptions()
-	updateOpts.Label = new(space.Label + "-updated")
-	updateOpts.Description = new("Description updated")
-	updateOpts.Tags = new([]string{"updated"})
+	updateOpts.Label = linodego.Pointer(space.Label + "-updated")
+	updateOpts.Description = linodego.Pointer("Description updated")
+	updateOpts.Tags = linodego.Pointer([]string{"updated"})
 
 	spaceUpdate, err := client.UpdateNFSSpace(context.Background(), space.ID, updateOpts)
 	require.NoErrorf(t, err, "Error updating NFS Space: %v", err)
-	assert.Equal(t, updateOpts.Label, new(spaceUpdate.Label))
+	assert.Equal(t, updateOpts.Label, linodego.Pointer(spaceUpdate.Label))
 	assert.Equal(t, updateOpts.Description, spaceUpdate.Description)
-	assert.Equal(t, updateOpts.Tags, new(spaceUpdate.Tags))
+	assert.Equal(t, updateOpts.Tags, linodego.Pointer(spaceUpdate.Tags))
 }
 
 func TestNFSSpace_GetAccessPolicy_smoke(t *testing.T) {
@@ -135,8 +135,8 @@ func TestNFSSpace_UpdateAccessPolicy(t *testing.T) {
 	t.Cleanup(vpcWithSubnetTeardown)
 
 	updateOpts := linodego.NFSSpaceAccessPolicyUpdateOptions{
-		Enabled: new(true),
-		VPCs: new([]linodego.NFSSpaceAccessPolicyVPCOptions{
+		Enabled: linodego.Pointer(true),
+		VPCs: linodego.Pointer([]linodego.NFSSpaceAccessPolicyVPCOptions{
 			{
 				ID: vpc.ID,
 			},

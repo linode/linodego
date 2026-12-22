@@ -136,8 +136,8 @@ func TestDatabase_Postgres_Suite(t *testing.T) {
 	}
 
 	poolUpdateOpts := linodego.PostgresDatabaseConnectionPoolUpdateOptions{
-		Mode: new(linodego.PostgresDatabaseConnectionPoolModeSession),
-		Size: new(20),
+		Mode: linodego.Pointer(linodego.PostgresDatabaseConnectionPoolModeSession),
+		Size: linodego.Pointer(20),
 	}
 
 	pool, err = client.UpdatePostgresDatabaseConnectionPool(ctx, database.ID, poolOpts.Label, poolUpdateOpts)

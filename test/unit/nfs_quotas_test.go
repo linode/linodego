@@ -53,31 +53,31 @@ func TestNFSQuota_Create(t *testing.T) {
 	client := createMockClient(t)
 	opts := linodego.NFSQuotaCreateOptions{
 		Path:             "/training-data-10932/data/project-x",
-		MaxCapacityBytes: new(int64(107374182400)),
-		MaxFileCount:     new(int64(1000000)),
+		MaxCapacityBytes: linodego.Pointer[int64](107374182400),
+		MaxFileCount:     linodego.Pointer[int64](1000000),
 		UserGroupConfig: &linodego.NFSUserGroupConfigOptions{
 			DefaultUserLimit: &linodego.NFSCapacityLimitOptions{
-				MaxCapacityBytes: new(int64(107374182400)),
-				MaxFileCount:     new(int64(1000000)),
+				MaxCapacityBytes: linodego.Pointer[int64](107374182400),
+				MaxFileCount:     linodego.Pointer[int64](1000000),
 			},
 			DefaultGroupLimit: &linodego.NFSCapacityLimitOptions{
-				MaxCapacityBytes: new(int64(107374182400)),
-				MaxFileCount:     new(int64(1000000)),
+				MaxCapacityBytes: linodego.Pointer[int64](107374182400),
+				MaxFileCount:     linodego.Pointer[int64](1000000),
 			},
 			UserLimits: &[]linodego.NFSIdentifiedLimitOptions{
 				{
 					IdentifierType:   linodego.NFSQuotaRuleIdentifierTypeUID,
 					Identifier:       "1001",
-					MaxCapacityBytes: new(int64(107374182400)),
-					MaxFileCount:     new(int64(1000000)),
+					MaxCapacityBytes: linodego.Pointer[int64](107374182400),
+					MaxFileCount:     linodego.Pointer[int64](1000000),
 				},
 			},
 			GroupLimits: &[]linodego.NFSIdentifiedLimitOptions{
 				{
 					IdentifierType:   linodego.NFSQuotaRuleIdentifierTypeUID,
 					Identifier:       "1001",
-					MaxCapacityBytes: new(int64(107374182400)),
-					MaxFileCount:     new(int64(1000000)),
+					MaxCapacityBytes: linodego.Pointer[int64](107374182400),
+					MaxFileCount:     linodego.Pointer[int64](1000000),
 				},
 			},
 		},
@@ -100,32 +100,32 @@ func TestNFSQuota_Update(t *testing.T) {
 
 	client := createMockClient(t)
 	opts := linodego.NFSQuotaUpdateOptions{
-		MaxCapacityBytes: new(new(int64(107374182400))),
-		MaxFileCount:     new(new(int64(1000000))),
-		UserGroupConfig: new(
-			new(linodego.NFSUserGroupConfigOptions{
+		MaxCapacityBytes: linodego.Pointer(linodego.Pointer[int64](107374182400)),
+		MaxFileCount:     linodego.Pointer(linodego.Pointer[int64](1000000)),
+		UserGroupConfig: linodego.Pointer(
+			linodego.Pointer(linodego.NFSUserGroupConfigOptions{
 				DefaultUserLimit: &linodego.NFSCapacityLimitOptions{
-					MaxCapacityBytes: new(int64(107374182400)),
-					MaxFileCount:     new(int64(1000000)),
+					MaxCapacityBytes: linodego.Pointer[int64](107374182400),
+					MaxFileCount:     linodego.Pointer[int64](1000000),
 				},
 				DefaultGroupLimit: &linodego.NFSCapacityLimitOptions{
-					MaxCapacityBytes: new(int64(107374182400)),
-					MaxFileCount:     new(int64(1000000)),
+					MaxCapacityBytes: linodego.Pointer[int64](107374182400),
+					MaxFileCount:     linodego.Pointer[int64](1000000),
 				},
 				UserLimits: &[]linodego.NFSIdentifiedLimitOptions{
 					{
 						IdentifierType:   linodego.NFSQuotaRuleIdentifierTypeUID,
 						Identifier:       "1001",
-						MaxCapacityBytes: new(int64(107374182400)),
-						MaxFileCount:     new(int64(1000000)),
+						MaxCapacityBytes: linodego.Pointer[int64](107374182400),
+						MaxFileCount:     linodego.Pointer[int64](1000000),
 					},
 				},
 				GroupLimits: &[]linodego.NFSIdentifiedLimitOptions{
 					{
 						IdentifierType:   linodego.NFSQuotaRuleIdentifierTypeUID,
 						Identifier:       "1001",
-						MaxCapacityBytes: new(int64(107374182400)),
-						MaxFileCount:     new(int64(1000000)),
+						MaxCapacityBytes: linodego.Pointer[int64](107374182400),
+						MaxFileCount:     linodego.Pointer[int64](1000000),
 					},
 				},
 			}),

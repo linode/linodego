@@ -257,7 +257,7 @@ func TestInstance_MigrateToPG(t *testing.T) {
 		Region:   regions[0],
 		Type:     "g6-nanode-1",
 		Image:    "linode/debian12",
-		Booted:   new(true),
+		Booted:   linodego.Pointer(true),
 		PlacementGroup: &linodego.InstanceCreatePlacementGroupOptions{
 			ID: pgOutbound.ID,
 		},
@@ -427,7 +427,7 @@ func TestInstance_Disk_ListMultiple(t *testing.T) {
 	}
 
 	opts := linodego.InstanceBootOptions{
-		ConfigID: new(0),
+		ConfigID: linodego.Pointer(0),
 	}
 	err = client.BootInstance(context.Background(), instance1.ID, opts)
 	if err != nil {
@@ -1088,7 +1088,7 @@ func createInstance(t *testing.T, client *linodego.Client, enableCloudFirewall b
 		Region:   getRegionsWithCaps(t, client, []linodego.RegionCapability{linodego.CapabilityLinodes})[0],
 		Type:     "g6-nanode-1",
 		Image:    "linode/debian12",
-		Booted:   new(false),
+		Booted:   linodego.Pointer(false),
 	}
 
 	if enableCloudFirewall {
@@ -1143,7 +1143,7 @@ func createInstanceWithoutDisks(
 			linodego.CapabilityMaintenancePolicy,
 		})[0],
 		Type:   "g6-nanode-1",
-		Booted: new(false),
+		Booted: linodego.Pointer(false),
 	}
 
 	if enableCloudFirewall {
@@ -1350,8 +1350,8 @@ func TestExpectedErrorIfFieldsAuthorizedUsersAuthorizedKeysRootPassAreNotSet(t *
 			Region:   region,
 			Type:     "g6-nanode-1",
 			Image:    "linode/debian12",
-			Kernel:   new("linode/6.15.7-x86_64-linode169"),
-			BootSize: new(9000),
+			Kernel:   linodego.Pointer("linode/6.15.7-x86_64-linode169"),
+			BootSize: linodego.Pointer(9000),
 		},
 	)
 	require.Error(t, err)
@@ -1377,8 +1377,8 @@ func TestCreateLinodeWithKernelAndBootSizeThenAddDiskAndRebuild(t *testing.T) {
 			Region:         region,
 			Type:           "g6-nanode-1",
 			Image:          "linode/debian12",
-			Kernel:         new("linode/latest-64bit"),
-			BootSize:       new(8192),
+			Kernel:         linodego.Pointer("linode/latest-64bit"),
+			BootSize:       linodego.Pointer(8192),
 			AuthorizedKeys: []string{testSSHKeyCreateOpts.SSHKey},
 		},
 	)

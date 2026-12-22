@@ -213,7 +213,7 @@ instance, err := client.CreateInstance(ctx, linodego.InstanceCreateOptions{
 	Region: "us-east",
 	Type:   "g6-nanode-1",
 	Label:  "create-poll-example",
-	Booted: new(false),
+	Booted: linodego.Pointer(false),
 })
 if err != nil {
 	log.Fatal(err)

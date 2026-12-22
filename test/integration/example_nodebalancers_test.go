@@ -159,7 +159,7 @@ func ExampleClient_CreateNodeBalancerNode() {
 		Region:     "us-southeast",
 		Type:       "g6-nanode-1",
 		Image:      "linode/debian12",
-		Booted:     new(false),
+		Booted:     linodego.Pointer(false),
 		FirewallID: GetFirewallID(),
 	}
 	instance, err := linodeClient.CreateInstance(context.Background(), instanceOpts)

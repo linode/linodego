@@ -99,7 +99,7 @@ func TestDatabaseMySQL_Update(t *testing.T) {
 		Label: "example-db-updated",
 		EngineConfig: &linodego.MySQLDatabaseEngineConfig{
 			MySQL: &linodego.MySQLDatabaseEngineConfigMySQL{
-				ConnectTimeout: new(20),
+				ConnectTimeout: linodego.Pointer(20),
 			},
 		},
 		PrivateNetwork: linodego.DoublePointer(
@@ -182,7 +182,7 @@ func TestDatabaseMySQL_Create(t *testing.T) {
 		Engine: "mysql",
 		EngineConfig: &linodego.MySQLDatabaseEngineConfig{
 			MySQL: &linodego.MySQLDatabaseEngineConfigMySQL{
-				ConnectTimeout: new(20),
+				ConnectTimeout: linodego.Pointer(20),
 			},
 		},
 		PrivateNetwork: &linodego.DatabasePrivateNetwork{

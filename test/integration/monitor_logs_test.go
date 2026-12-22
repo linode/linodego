@@ -51,7 +51,7 @@ func setupObjectStorageForLogs(t *testing.T, client *linodego.Client) (*linodego
 		Region:      regions[0],
 		Label:       testLabel(),
 		ACL:         "private",
-		CorsEnabled: new(false),
+		CorsEnabled: linodego.Pointer(false),
 	})
 	if err != nil {
 		t.Fatalf("Error creating storage bucket, got error %v", err)

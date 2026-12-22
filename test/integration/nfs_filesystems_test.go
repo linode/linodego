@@ -22,10 +22,10 @@ func setNFSFilesystemCreateOptions(t *testing.T, client *linodego.Client) linode
 		Region: getRegionsWithCaps(t, client, []linodego.RegionCapability{
 			linodego.CapabilityVPCs, linodego.CapabilityVPCDualStack, linodego.CapabilityNFSStorage,
 		})[0],
-		MaxCapacityBytes: new(int64(1099511627776)),
+		MaxCapacityBytes: linodego.Pointer(int64(1099511627776)),
 		MaxFileCount:     linodego.DoublePointer(int64(1500)),
-		ProtocolVersions: new([]linodego.NFSProtocolVersion{linodego.NFSProtocolVersionV4}),
-		Tags:             new([]string{"testing"}),
+		ProtocolVersions: linodego.Pointer([]linodego.NFSProtocolVersion{linodego.NFSProtocolVersionV4}),
+		Tags:             linodego.Pointer([]string{"testing"}),
 	}
 }
 
@@ -90,7 +90,7 @@ func findExistingNFSFilesystem(
 			}
 
 			if fs.MaxFileCount != nil {
-				filesystemOpts.MaxFileCount = new(fs.MaxFileCount)
+				filesystemOpts.MaxFileCount = linodego.Pointer(fs.MaxFileCount)
 			}
 
 			return &space, &fs, filesystemOpts, true
@@ -181,7 +181,7 @@ func setupNFSFilesystemCustomQuota(
 
 	createOpts := linodego.NFSQuotaCreateOptions{
 		Path:             "/" + strings.Join([]string{mountDir, quotaDir}, "/"),
-		MaxCapacityBytes: new(filesystem.MaxCapacityBytes),
+		MaxCapacityBytes: linodego.Pointer(filesystem.MaxCapacityBytes),
 	}
 
 	for _, modifier := range modifiers {
@@ -205,7 +205,7 @@ func verifyNFSFilesystemBasics(t *testing.T, space *linodego.NFSSpace, filesyste
 	assert.Equal(t, space.ID, filesystem.SpaceID)
 	assert.Contains(t, filesystem.Label, nfsFilesystemLabelPrefix)
 	assert.Equal(t, createOpts.Region, filesystem.Region)
-	assert.Equal(t, createOpts.Tags, new(filesystem.Tags))
+	assert.Equal(t, createOpts.Tags, linodego.Pointer(filesystem.Tags))
 	assert.NotNil(t, filesystem.Status)
 	assertDateSet(t, filesystem.Created)
 	assertDateSet(t, filesystem.Updated)
@@ -231,7 +231,7 @@ func verifyNFSFilesystemAccessPolicyUpdate(
 	assert.True(t, filesystemAccPolicy.Enabled)
 	assert.Len(t, filesystemAccPolicy.LinodeACL, 1)
 	assert.Equal(t, (*opts.LinodeIDs)[0], filesystemAccPolicy.LinodeACL[0].ID)
-	assert.Equal(t, opts.SquashPolicy, new(filesystemAccPolicy.SquashPolicy))
+	assert.Equal(t, opts.SquashPolicy, linodego.Pointer(filesystemAccPolicy.SquashPolicy))
 	assertDateSet(t, filesystemAccPolicy.Created)
 }
 
@@ -280,7 +280,7 @@ func TestNFSFilesystem_List(t *testing.T) {
 	filesystemList, err := client.ListNFSFilesystems(context.Background(), space.ID, &linodego.ListOptions{Filter: string(filter)})
 	require.NoErrorf(t, err, "Error listing NFS Spaces: %v", err)
 	assert.Len(t, filesystemList, 1)
-	verifyNFSFilesystemBasics(t, space, new(filesystemList[0]), createOpts)
+	verifyNFSFilesystemBasics(t, space, linodego.Pointer(filesystemList[0]), createOpts)
 }
 
 func TestNFSFilesystem_Update(t *testing.T) {
@@ -290,10 +290,10 @@ func TestNFSFilesystem_Update(t *testing.T) {
 	require.NoErrorf(t, err, "Error retrieving NFS Filesystem in Space: %v", err)
 
 	updateOpts := filesystem.GetUpdateOptions()
-	updateOpts.Label = new(filesystem.Label + "-updated")
-	updateOpts.Tags = new([]string{"updated"})
-	updateOpts.MaxCapacityBytes = new(int64(1099511628000))
-	updateOpts.MaxFileCount = new(new(int64(3210)))
+	updateOpts.Label = linodego.Pointer(filesystem.Label + "-updated")
+	updateOpts.Tags = linodego.Pointer([]string{"updated"})
+	updateOpts.MaxCapacityBytes = linodego.Pointer(int64(1099511628000))
+	updateOpts.MaxFileCount = linodego.Pointer(linodego.Pointer(int64(3210)))
 
 	filesystemUpdate, err := client.UpdateNFSFilesystem(context.Background(), space.ID, filesystem.ID, updateOpts)
 	require.NoErrorf(t, err, "Error updating NFS Space: %v", err)
@@ -314,7 +314,7 @@ func TestNFSFilesystem_GetAccessPolicy_smoke(t *testing.T) {
 
 	// Configure the Filesystem AP with update before it can be retrieved
 	updateOpts := linodego.NFSFilesystemAccessPolicyUpdateOptions{
-		Enabled: new(false),
+		Enabled: linodego.Pointer(false),
 	}
 
 	_, err := client.UpdateNFSFilesystemAccessPolicy(
@@ -357,7 +357,7 @@ func TestNFSFilesystem_UpdateAccessPolicy(t *testing.T) {
 		context.Background(),
 		space.ID,
 		linodego.NFSSpaceAccessPolicyUpdateOptions{
-			Enabled: new(true),
+			Enabled: linodego.Pointer(true),
 		},
 	)
 	require.NoErrorf(t, err, "Error updating NFS Space Access Policy: %v", err)
@@ -378,7 +378,7 @@ func TestNFSFilesystem_UpdateAccessPolicy(t *testing.T) {
 		func(client *linodego.Client, opts *linodego.InstanceCreateOptions) {
 			opts.Type = "g8-dedicated-4-2"
 			opts.Region = filesystem.Region
-			opts.Booted = new(true)
+			opts.Booted = linodego.Pointer(true)
 		},
 	)
 	require.NoErrorf(t, err, "Error creating Linode for NFS Filesystem Access Policy: %v", err)
@@ -392,9 +392,9 @@ func TestNFSFilesystem_UpdateAccessPolicy(t *testing.T) {
 	})
 
 	updateOpts := linodego.NFSFilesystemAccessPolicyUpdateOptions{
-		Enabled:      new(true),
-		LinodeIDs:    new([]int{linode.ID}),
-		SquashPolicy: new(linodego.NFSSquashPolicyNone),
+		Enabled:      linodego.Pointer(true),
+		LinodeIDs:    linodego.Pointer([]int{linode.ID}),
+		SquashPolicy: linodego.Pointer(linodego.NFSSquashPolicyNone),
 	}
 
 	filesystemAccPolicyUpdate, err := client.UpdateNFSFilesystemAccessPolicy(
@@ -436,7 +436,7 @@ func TestNFSFilesystem_GetRootQuota_smoke(t *testing.T) {
 	assert.Contains(t, quotas[0].Path, mountDir)
 	assert.True(t, quotas[0].IsRoot)
 	assert.Equal(t, *filesystem.MaxFileCount, *quotas[0].MaxFileCount)
-	verifyNFSFilesystemQuota(t, new(quotas[0]), filesystem)
+	verifyNFSFilesystemQuota(t, linodego.Pointer(quotas[0]), filesystem)
 }
 
 func TestNFSFilesystem_CreateCustomQuota(t *testing.T) {
@@ -496,10 +496,10 @@ func TestNFSFilesystem_UpdateCustomQuota(t *testing.T) {
 	newMaxCapacityBytes := min(int64(268435456), *rootQuota.MaxCapacityBytes)
 
 	updateOpts := linodego.NFSQuotaUpdateOptions{
-		MaxCapacityBytes: new(rootQuota.MaxCapacityBytes),
-		MaxFileCount:     new(rootQuota.MaxFileCount),
-		UserGroupConfig: new(
-			new(linodego.NFSUserGroupConfigOptions{
+		MaxCapacityBytes: linodego.Pointer(rootQuota.MaxCapacityBytes),
+		MaxFileCount:     linodego.Pointer(rootQuota.MaxFileCount),
+		UserGroupConfig: linodego.Pointer(
+			linodego.Pointer(linodego.NFSUserGroupConfigOptions{
 				DefaultUserLimit: &linodego.NFSCapacityLimitOptions{
 					MaxCapacityBytes: new(newMaxCapacityBytes),
 					MaxFileCount:     new(newMaxFileCount),

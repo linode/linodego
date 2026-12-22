@@ -68,9 +68,9 @@ func TestNFSFilesystem_Create(t *testing.T) {
 	opts := linodego.NFSFilesystemCreateOptions{
 		Label:            "training-data",
 		Region:           "us-east",
-		MaxCapacityBytes: new(int64(1099511627776)),
-		ProtocolVersions: new([]linodego.NFSProtocolVersion{linodego.NFSProtocolVersionV4}),
-		Tags:             new([]string{"production"}),
+		MaxCapacityBytes: linodego.Pointer(int64(1099511627776)),
+		ProtocolVersions: linodego.Pointer([]linodego.NFSProtocolVersion{linodego.NFSProtocolVersionV4}),
+		Tags:             linodego.Pointer([]string{"production"}),
 	}
 
 	httpmock.RegisterRegexpResponder(
@@ -90,9 +90,9 @@ func TestNFSFilesystem_Update(t *testing.T) {
 
 	client := createMockClient(t)
 	opts := linodego.NFSFilesystemUpdateOptions{
-		Label:            new("training-data"),
-		MaxCapacityBytes: new(int64(1099511627776)),
-		Tags:             new([]string{"production"}),
+		Label:            linodego.Pointer("training-data"),
+		MaxCapacityBytes: linodego.Pointer[int64](1099511627776),
+		Tags:             linodego.Pointer([]string{"production"}),
 	}
 
 	httpmock.RegisterRegexpResponder(

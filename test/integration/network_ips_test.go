@@ -99,7 +99,7 @@ func TestIPAddresses_List_smoke(t *testing.T) {
 
 		rdns := fmt.Sprintf("%s.nip.io", ip.Address)
 		_, err = client.UpdateIPAddress(context.Background(), ip.Address, IPAddressUpdateOptions{
-			RDNS: new(new(rdns)),
+			RDNS: linodego.Pointer(linodego.Pointer(rdns)),
 		})
 		if err != nil {
 			t.Fatalf("Failed to set RDNS for IPv6 address: %v", err)
@@ -197,7 +197,7 @@ func TestIPAddress_Update(t *testing.T) {
 
 	// Update RDNS to nip.io
 	updateOpts := IPAddressUpdateOptions{
-		RDNS: new(new(fmt.Sprintf("%s.nip.io", i.IPv4.Public[0].Address))),
+		RDNS: linodego.Pointer(linodego.Pointer(fmt.Sprintf("%s.nip.io", i.IPv4.Public[0].Address))),
 	}
 
 	ip, err := client.UpdateIPAddress(context.Background(), address, updateOpts)
@@ -205,7 +205,7 @@ func TestIPAddress_Update(t *testing.T) {
 
 	// Update RDNS to default
 	updateOpts = IPAddressUpdateOptions{
-		RDNS: new((*string)(nil)),
+		RDNS: linodego.Pointer[*string](nil),
 	}
 	ip, err = client.UpdateIPAddress(context.Background(), ip.Address, updateOpts)
 	require.NoError(t, err)
@@ -310,7 +310,7 @@ func TestIPAddress_Update(t *testing.T) {
 
 	updateOpts = IPAddressUpdateOptions{
 		Reserved: &reservedTrue,
-		RDNS:     new(new("sample rdns")),
+		RDNS:     linodego.Pointer(linodego.Pointer("sample rdns")),
 	}
 	_, err = client.UpdateIPAddress(context.Background(), unassignedResIP, updateOpts)
 	if err == nil {

@@ -25,17 +25,17 @@ func createInstanceWithLinodeInterfaces(
 		Region:                   getRegionsWithCaps(t, client, []linodego.RegionCapability{linodego.CapabilityLinodeInterfaces})[0],
 		Type:                     "g6-nanode-1",
 		Image:                    "linode/debian12",
-		Booted:                   new(false),
+		Booted:                   linodego.Pointer(false),
 		InterfaceGeneration:      linodego.GenerationLinode,
 		LinodeInstanceInterfaces: interfaces,
 	}
 
 	for i := range createOpts.LinodeInstanceInterfaces {
 		if enableCloudFirewall {
-			createOpts.LinodeInstanceInterfaces[i].FirewallID = new(firewallID)
+			createOpts.LinodeInstanceInterfaces[i].FirewallID = linodego.Pointer(firewallID)
 		} else {
 			// If cloud firewall is not enabled, set the FirewallID explicitly to -1 to the interfaces.
-			createOpts.LinodeInstanceInterfaces[i].FirewallID = new(-1)
+			createOpts.LinodeInstanceInterfaces[i].FirewallID = linodego.Pointer(-1)
 		}
 	}
 
@@ -88,7 +88,7 @@ func createVPCWithSubnetAndType(t *testing.T, client *linodego.Client, region st
 		client,
 		func(c *linodego.Client, opts *linodego.VPCCreateOptions) {
 			opts.Region = region
-			opts.VPCType = new(vpcType)
+			opts.VPCType = linodego.Pointer(vpcType)
 		},
 	)
 	return vpc, subnet, teardown, err
@@ -100,13 +100,13 @@ func prepareMultipleRDMAInterfaces(amount int, subnet *linodego.VPCSubnet) []lin
 	for i := 1; i <= amount; i++ {
 		interfaces = append(interfaces, linodego.LinodeInstanceInterfaceCreateOptions{
 			LinodeInterfaceCreateOptions: linodego.LinodeInterfaceCreateOptions{
-				FirewallID: new(-1),
+				FirewallID: linodego.Pointer(-1),
 			},
 			RDMAVPC: &linodego.RDMAVPCInterfaceCreateOptions{
 				SubnetID: subnet.ID,
 				IPv4: &linodego.RDMAVPCInterfaceIPv4Options{
 					Addresses: []linodego.RDMAVPCInterfaceIPv4AddressOptions{
-						{Address: "auto", Primary: new(true)},
+						{Address: "auto", Primary: linodego.Pointer(true)},
 					},
 				},
 			},
@@ -141,13 +141,13 @@ func TestInstance_CreateWithLinodeInterfaces(
 		[]linodego.LinodeInstanceInterfaceCreateOptions{
 			{
 				LinodeInterfaceCreateOptions: linodego.LinodeInterfaceCreateOptions{
-					FirewallID: new(firewallID),
+					FirewallID: linodego.Pointer(firewallID),
 					Public: &linodego.PublicInterfaceCreateOptions{
 						IPv4: &linodego.PublicInterfaceIPv4CreateOptions{
 							Addresses: []linodego.PublicInterfaceIPv4AddressCreateOptions{
 								{
-									Address: new("auto"),
-									Primary: new(true),
+									Address: linodego.Pointer("auto"),
+									Primary: linodego.Pointer(true),
 								},
 							},
 						},
@@ -157,15 +157,15 @@ func TestInstance_CreateWithLinodeInterfaces(
 			},
 			{
 				LinodeInterfaceCreateOptions: linodego.LinodeInterfaceCreateOptions{
-					FirewallID: new(firewallID),
+					FirewallID: linodego.Pointer(firewallID),
 					VPC: &linodego.VPCInterfaceCreateOptions{
 						SubnetID: vpcSubnet.ID,
 						IPv4: &linodego.VPCInterfaceIPv4CreateOptions{
 							Addresses: []linodego.VPCInterfaceIPv4AddressCreateOptions{
 								{
-									Address:        new("auto"),
-									Primary:        new(true),
-									NAT1To1Address: new("auto"),
+									Address:        linodego.Pointer("auto"),
+									Primary:        linodego.Pointer(true),
+									NAT1To1Address: linodego.Pointer("auto"),
 								},
 							},
 						},
@@ -216,14 +216,14 @@ func TestInstance_CreateWithRDMAVPCInterfaces(t *testing.T) {
 	// Include (at least one) regular interface
 	interfaceCreateOptions = append(interfaceCreateOptions, linodego.LinodeInstanceInterfaceCreateOptions{
 		LinodeInterfaceCreateOptions: linodego.LinodeInterfaceCreateOptions{
-			FirewallID: new(-1),
+			FirewallID: linodego.Pointer(-1),
 			VPC: &linodego.VPCInterfaceCreateOptions{
 				SubnetID: vpcSubnet.ID,
 				IPv4: &linodego.VPCInterfaceIPv4CreateOptions{
 					Addresses: []linodego.VPCInterfaceIPv4AddressCreateOptions{
 						{
-							Address: new("auto"),
-							Primary: new(true),
+							Address: linodego.Pointer("auto"),
+							Primary: linodego.Pointer(true),
 						},
 					},
 				},
@@ -244,7 +244,7 @@ func TestInstance_CreateWithRDMAVPCInterfaces(t *testing.T) {
 			opts.Type = "g3-gpu-rtxpro6000-blackwell-rdma-8"
 			opts.InterfaceGeneration = linodego.GenerationLinode
 			opts.LinodeInstanceInterfaces = interfaceCreateOptions
-			opts.Booted = new(false)
+			opts.Booted = linodego.Pointer(false)
 		},
 	)
 	require.NoErrorf(t, err, "Error creating instance with RDMA interfaces: %s", err)
@@ -268,7 +268,7 @@ func TestInstance_CreateWithRDMAVPCInterfaces(t *testing.T) {
 	// UPDATE
 	updateOpts := linodego.LinodeInterfaceUpdateOptions{
 		RDMAVPC: &linodego.RDMAVPCInterfaceUpdateOptions{
-			SubnetID: new(vpcSubnetRDMAUpdate.ID),
+			SubnetID: linodego.Pointer(vpcSubnetRDMAUpdate.ID),
 		},
 	}
 	updatedRDMAInterface, err := client.UpdateInterface(context.Background(), instance.ID, basicRDMAInterface.ID, updateOpts)

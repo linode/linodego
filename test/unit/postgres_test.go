@@ -118,7 +118,7 @@ func TestDatabasePostgreSQL_Update(t *testing.T) {
 		Label: "example-db-updated",
 		EngineConfig: &linodego.PostgresDatabaseEngineConfig{
 			PG: &linodego.PostgresDatabaseEngineConfigPG{
-				AutovacuumMaxWorkers: new(10),
+				AutovacuumMaxWorkers: linodego.Pointer(10),
 			},
 		},
 		PrivateNetwork: &linodego.DatabasePrivateNetwork{
@@ -218,7 +218,7 @@ func TestDatabasePostgreSQL_Create(t *testing.T) {
 		Engine: "postgresql",
 		EngineConfig: &linodego.PostgresDatabaseEngineConfig{
 			PG: &linodego.PostgresDatabaseEngineConfigPG{
-				AutovacuumMaxWorkers: new(10),
+				AutovacuumMaxWorkers: linodego.Pointer(10),
 			},
 		},
 		PrivateNetwork: &linodego.DatabasePrivateNetwork{

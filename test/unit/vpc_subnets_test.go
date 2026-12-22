@@ -25,10 +25,10 @@ func TestVPCSubnet_Create(t *testing.T) {
 	subnetCreateOpts := linodego.VPCSubnetCreateOptions{
 		Label:      "Test Subnet",
 		IPv4:       "192.168.1.0/24",
-		NATGateway: new(linodego.VPCSubnetCreateOptionsNATGateway{ID: linodego.DoublePointer(42)}),
+		NATGateway: linodego.Pointer(linodego.VPCSubnetCreateOptionsNATGateway{ID: linodego.DoublePointer(42)}),
 		IPv6: []linodego.VPCSubnetCreateOptionsIPv6{
 			{
-				Range: new("auto"),
+				Range: linodego.Pointer("auto"),
 			},
 		},
 	}
@@ -193,7 +193,7 @@ func TestVPCSubnet_UpdateNATGateway_OmitsLabel(t *testing.T) {
 
 	// Attach: Label is nil, so only the natgateway key is sent.
 	attachOpts := linodego.VPCSubnetUpdateOptions{
-		NATGateway: new(linodego.VPCSubnetUpdateOptionsNATGateway{ID: linodego.DoublePointer(42)}),
+		NATGateway: linodego.Pointer(linodego.VPCSubnetUpdateOptionsNATGateway{ID: linodego.DoublePointer(42)}),
 	}
 	subnet, err := base.Client.UpdateVPCSubnet(context.Background(), 123, 456, attachOpts)
 	assert.NoError(t, err)
@@ -204,7 +204,7 @@ func TestVPCSubnet_UpdateNATGateway_OmitsLabel(t *testing.T) {
 	// Detach: the id is explicitly null so the API clears the gateway.
 	var nilID *int
 	detachOpts := linodego.VPCSubnetUpdateOptions{
-		NATGateway: new(linodego.VPCSubnetUpdateOptionsNATGateway{ID: &nilID}),
+		NATGateway: linodego.Pointer(linodego.VPCSubnetUpdateOptionsNATGateway{ID: &nilID}),
 	}
 	_, err = base.Client.UpdateVPCSubnet(context.Background(), 123, 456, detachOpts)
 	assert.NoError(t, err)
@@ -223,8 +223,8 @@ func TestVPCSubnet_Update(t *testing.T) {
 	base.MockPut("vpcs/123/subnets/456", fixtureData)
 
 	subnetUpdateOpts := linodego.VPCSubnetUpdateOptions{
-		Label:      new("Updated Subnet"),
-		NATGateway: new(linodego.VPCSubnetUpdateOptionsNATGateway{ID: linodego.DoublePointer(42)}),
+		Label:      linodego.Pointer("Updated Subnet"),
+		NATGateway: linodego.Pointer(linodego.VPCSubnetUpdateOptionsNATGateway{ID: linodego.DoublePointer(42)}),
 	}
 	subnet, err := base.Client.UpdateVPCSubnet(context.Background(), 123, 456, subnetUpdateOpts)
 	assert.NoError(t, err)

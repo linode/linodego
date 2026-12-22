@@ -55,7 +55,7 @@ func TestAccountSettings_Update(t *testing.T) {
 		NetworkHelper:           Bool(true),
 		TFAEnforced:             Bool(true),
 		InterfacesForNewLinodes: &i,
-		MaintenancePolicy:       new("linode/power_off_on"),
+		MaintenancePolicy:       linodego.Pointer("linode/power_off_on"),
 	}
 	base.MockPut("account/settings", fixtureData)
 

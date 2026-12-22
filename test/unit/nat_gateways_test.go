@@ -85,9 +85,9 @@ func TestNATGateways_Create(t *testing.T) {
 	createOptions := linodego.NATGatewayCreateOptions{
 		Label:                    "my-cloud-nat",
 		Region:                   "gb-lon",
-		DefaultPortsPerInterface: new(4096),
-		UseAutoscaling:           new(true),
-		VPCSubnetID:              new(42),
+		DefaultPortsPerInterface: linodego.Pointer(4096),
+		UseAutoscaling:           linodego.Pointer(true),
+		VPCSubnetID:              linodego.Pointer(42),
 		Addresses: []linodego.NATGatewayAddressCreateOptions{
 			{Address: "203.0.113.42"},
 			{Address: "203.0.113.43"},
@@ -128,7 +128,7 @@ func TestNATGateways_Update(t *testing.T) {
 	defer base.TearDown(t)
 
 	updateOptions := linodego.NATGatewayUpdateOptions{
-		Label: new("my-cloud-nat-updated"),
+		Label: linodego.Pointer("my-cloud-nat-updated"),
 	}
 
 	base.MockPut("networking/natgateways/42", fixtureData)

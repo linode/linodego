@@ -235,10 +235,10 @@ func TestFirewallSettings_UpdateAllFields(t *testing.T) {
 	t.Cleanup(func() {
 		restoreOpts := linodego.FirewallSettingsUpdateOptions{
 			DefaultFirewallIDs: &linodego.DefaultFirewallIDsOptions{
-				Linode:          new(originalSettings.DefaultFirewallIDs.Linode),
-				NodeBalancer:    new(originalSettings.DefaultFirewallIDs.NodeBalancer),
-				PublicInterface: new(originalSettings.DefaultFirewallIDs.PublicInterface),
-				VPCInterface:    new(originalSettings.DefaultFirewallIDs.VPCInterface),
+				Linode:          linodego.Pointer(originalSettings.DefaultFirewallIDs.Linode),
+				NodeBalancer:    linodego.Pointer(originalSettings.DefaultFirewallIDs.NodeBalancer),
+				PublicInterface: linodego.Pointer(originalSettings.DefaultFirewallIDs.PublicInterface),
+				VPCInterface:    linodego.Pointer(originalSettings.DefaultFirewallIDs.VPCInterface),
 			},
 		}
 		_, err := client.UpdateFirewallSettings(context.Background(), restoreOpts)
@@ -303,10 +303,10 @@ func TestFirewallSettings_UpdatePartial(t *testing.T) {
 	t.Cleanup(func() {
 		restoreOpts := linodego.FirewallSettingsUpdateOptions{
 			DefaultFirewallIDs: &linodego.DefaultFirewallIDsOptions{
-				Linode:          new(originalSettings.DefaultFirewallIDs.Linode),
-				NodeBalancer:    new(originalSettings.DefaultFirewallIDs.NodeBalancer),
-				PublicInterface: new(originalSettings.DefaultFirewallIDs.PublicInterface),
-				VPCInterface:    new(originalSettings.DefaultFirewallIDs.VPCInterface),
+				Linode:          linodego.Pointer(originalSettings.DefaultFirewallIDs.Linode),
+				NodeBalancer:    linodego.Pointer(originalSettings.DefaultFirewallIDs.NodeBalancer),
+				PublicInterface: linodego.Pointer(originalSettings.DefaultFirewallIDs.PublicInterface),
+				VPCInterface:    linodego.Pointer(originalSettings.DefaultFirewallIDs.VPCInterface),
 			},
 		}
 		_, err := client.UpdateFirewallSettings(context.Background(), restoreOpts)

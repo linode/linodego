@@ -104,19 +104,19 @@ func TestLKECluster_Create(t *testing.T) {
 		Region:     "us-west",
 		K8sVersion: "1.22",
 		Tags:       []string{"tag1"},
-		SubnetID:   new(123),
-		VpcID:      new(456),
-		StackType:  new(linodego.LKEClusterStackIPv4),
+		SubnetID:   linodego.Pointer(123),
+		VpcID:      linodego.Pointer(456),
+		StackType:  linodego.Pointer(linodego.LKEClusterStackIPv4),
 		Networking: &linodego.LKEClusterNetworkingCreateOptions{
-			RoutingMode:                     new(linodego.LKEClusterRoutingModeVXLAN),
-			ClusterCIDRIPv4:                 new("100.64.0.0/11"),
-			NodeCIDRMaskSizeIPv4:            new(24),
-			ServiceClusterIPRangeIPv4:       new("100.96.0.0/20"),
-			MaxPods:                         new(110),
-			NodeBalancerBackendPrefixLength: new(21),
+			RoutingMode:                     linodego.Pointer(linodego.LKEClusterRoutingModeVXLAN),
+			ClusterCIDRIPv4:                 linodego.Pointer("100.64.0.0/11"),
+			NodeCIDRMaskSizeIPv4:            linodego.Pointer(24),
+			ServiceClusterIPRangeIPv4:       linodego.Pointer("100.96.0.0/20"),
+			MaxPods:                         linodego.Pointer(110),
+			NodeBalancerBackendPrefixLength: linodego.Pointer(21),
 		},
 		ControlPlane: &linodego.LKEClusterControlPlaneOptions{
-			AuditLogsEnabled: new(false),
+			AuditLogsEnabled: linodego.Pointer(false),
 		},
 	}
 
@@ -151,7 +151,7 @@ func TestLKECluster_CreateNetworkingRequest(t *testing.T) {
 			},
 		},
 		Networking: &linodego.LKEClusterNetworkingCreateOptions{
-			RoutingMode: new(linodego.LKEClusterRoutingModeVXLAN),
+			RoutingMode: linodego.Pointer(linodego.LKEClusterRoutingModeVXLAN),
 		},
 	}
 
@@ -207,7 +207,7 @@ func TestLKECluster_Update(t *testing.T) {
 		Label: "updated-cluster",
 		Tags:  []string{"new-tag"},
 		ControlPlane: &linodego.LKEClusterControlPlaneOptions{
-			AuditLogsEnabled: new(true),
+			AuditLogsEnabled: linodego.Pointer(true),
 		},
 	}
 

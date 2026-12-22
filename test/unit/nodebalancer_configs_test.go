@@ -24,7 +24,7 @@ func TestNodeBalancerConfigs_UDP(t *testing.T) {
 		Port:         1234,
 		Algorithm:    linodego.AlgorithmRingHash,
 		Stickiness:   linodego.StickinessSourceIP,
-		UDPCheckPort: new(12345),
+		UDPCheckPort: linodego.Pointer(12345),
 	}
 
 	config, err := base.Client.CreateNodeBalancerConfig(context.Background(), 12345, opts)

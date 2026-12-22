@@ -31,10 +31,10 @@ func TestNFSSpaceAccessPolicy_Update(t *testing.T) {
 
 	client := createMockClient(t)
 	opts := linodego.NFSSpaceAccessPolicyUpdateOptions{
-		Enabled:    new(true),
-		VPCs:       new([]linodego.NFSSpaceAccessPolicyVPCOptions{{ID: 789, Subnets: []int{101}}}),
-		MTLSMode:   new(linodego.NFSMTLSModeOptional),
-		MTLSCACert: new("certificate"),
+		Enabled:    linodego.Pointer(true),
+		VPCs:       linodego.Pointer([]linodego.NFSSpaceAccessPolicyVPCOptions{{ID: 789, Subnets: []int{101}}}),
+		MTLSMode:   linodego.Pointer(linodego.NFSMTLSModeOptional),
+		MTLSCACert: linodego.Pointer("certificate"),
 	}
 
 	httpmock.RegisterRegexpResponder(
@@ -69,11 +69,11 @@ func TestNFSFilesystemAccessPolicy_Update(t *testing.T) {
 
 	client := createMockClient(t)
 	opts := linodego.NFSFilesystemAccessPolicyUpdateOptions{
-		Enabled:      new(true),
-		Inherit:      new(true),
-		LinodeIDs:    new([]int{987}),
-		SquashPolicy: new(linodego.NFSSquashPolicyRootSquash),
-		Protocols:    new([]linodego.NFSProtocolVersion{linodego.NFSProtocolVersionV4}),
+		Enabled:      linodego.Pointer(true),
+		Inherit:      linodego.Pointer(true),
+		LinodeIDs:    linodego.Pointer([]int{987}),
+		SquashPolicy: linodego.Pointer(linodego.NFSSquashPolicyRootSquash),
+		Protocols:    linodego.Pointer([]linodego.NFSProtocolVersion{linodego.NFSProtocolVersionV4}),
 	}
 
 	httpmock.RegisterRegexpResponder(

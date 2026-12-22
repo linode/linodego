@@ -21,12 +21,12 @@ func TestImageShareGroup_Producer_Create(t *testing.T) {
 
 	requestData := linodego.ImageShareGroupCreateOptions{
 		Label:       "a-cool-label",
-		Description: new("This is the description."),
+		Description: linodego.Pointer("This is the description."),
 		Images: []linodego.ImageShareGroupImage{
 			{
 				ID:          "linode/debian11",
-				Label:       new("image-label"),
-				Description: new("A description."),
+				Label:       linodego.Pointer("image-label"),
+				Description: linodego.Pointer("A description."),
 			},
 		},
 	}
@@ -57,8 +57,8 @@ func TestImageShareGroup_Producer_Update(t *testing.T) {
 	defer base.TearDown(t)
 
 	requestData := linodego.ImageShareGroupUpdateOptions{
-		Label:       new("a-cool-updated-label"),
-		Description: new("This is the updated description."),
+		Label:       linodego.Pointer("a-cool-updated-label"),
+		Description: linodego.Pointer("This is the updated description."),
 	}
 
 	base.MockPut("images/sharegroups/1234", fixtureData)
@@ -91,8 +91,8 @@ func TestImageShareGroup_Producer_AddImages(t *testing.T) {
 		Images: []linodego.ImageShareGroupImage{
 			{
 				ID:          "linode/debian11",
-				Label:       new("image-label"),
-				Description: new("A description."),
+				Label:       linodego.Pointer("image-label"),
+				Description: linodego.Pointer("A description."),
 			},
 		},
 	}
@@ -142,7 +142,7 @@ func TestImageShareGroup_Producer_UpdateImage(t *testing.T) {
 	defer base.TearDown(t)
 
 	requestData := linodego.ImageShareGroupUpdateImageOptions{
-		Description: new("Example updated image description."),
+		Description: linodego.Pointer("Example updated image description."),
 	}
 
 	base.MockPut("images/sharegroups/1234/images/123", fixtureData)
