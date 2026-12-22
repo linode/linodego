@@ -62,7 +62,7 @@ func TestVPC_RDMA_Create(t *testing.T) {
 		Label:       "new-rdma-vpc",
 		Description: "A new RDMA VPC",
 		Region:      "fake-cph-5",
-		VPCType:     linodego.Pointer(linodego.VPCTypeRDMA),
+		VPCType:     new(linodego.VPCTypeRDMA),
 		Subnets: []linodego.VPCSubnetCreateOptions{
 			{Label: "rdma-subnet-1", IPv4: "10.0.0.0/24"},
 		},
@@ -103,7 +103,7 @@ func TestVPC_Regular_VPCType(t *testing.T) {
 	vpc, err := base.Client.CreateVPC(context.Background(), linodego.VPCCreateOptions{
 		Label:   "regular-vpc",
 		Region:  "us-east",
-		VPCType: linodego.Pointer(linodego.VPCTypeRegular),
+		VPCType: new(linodego.VPCTypeRegular),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, linodego.VPCTypeRegular, vpc.VPCType)
@@ -207,10 +207,10 @@ func TestInterface_UpdateRDMAVPC(t *testing.T) {
 
 	opts := linodego.LinodeInterfaceUpdateOptions{
 		RDMAVPC: &linodego.RDMAVPCInterfaceUpdateOptions{
-			SubnetID: linodego.Pointer(9),
+			SubnetID: new(9),
 			IPv4: &linodego.RDMAVPCInterfaceIPv4Options{
 				Addresses: []linodego.RDMAVPCInterfaceIPv4AddressOptions{
-					{Address: "10.0.1.5", Primary: linodego.Pointer(true)},
+					{Address: "10.0.1.5", Primary: new(true)},
 				},
 			},
 		},
@@ -244,7 +244,7 @@ func TestInstance_CreateWithRDMAInterfaces_MarshalJSON(t *testing.T) {
 					SubnetID: 1234,
 					IPv4: &linodego.RDMAVPCInterfaceIPv4Options{
 						Addresses: []linodego.RDMAVPCInterfaceIPv4AddressOptions{
-							{Address: "auto", Primary: linodego.Pointer(true)},
+							{Address: "auto", Primary: new(true)},
 						},
 					},
 				},
@@ -296,8 +296,8 @@ func TestInstance_CreateWithLinodeInterfaces_BackwardsCompatible(t *testing.T) {
 					IPv4: &linodego.VPCInterfaceIPv4CreateOptions{
 						Addresses: []linodego.VPCInterfaceIPv4AddressCreateOptions{
 							{
-								Address: linodego.Pointer("10.0.0.5"),
-								Primary: linodego.Pointer(true),
+								Address: new("10.0.0.5"),
+								Primary: new(true),
 							},
 						},
 					},
@@ -416,7 +416,7 @@ func TestRDMAVPCInterface_ExplicitPrimaryFalse(t *testing.T) {
 			Addresses: []linodego.RDMAVPCInterfaceIPv4AddressOptions{
 				{
 					Address: "10.0.0.5",
-					Primary: linodego.Pointer(false),
+					Primary: new(false),
 				},
 			},
 		},

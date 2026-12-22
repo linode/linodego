@@ -83,8 +83,8 @@ func TestImageSharing_Suite(t *testing.T) {
 		Images: []linodego.ImageShareGroupImage{
 			{
 				ID:          image.ID,
-				Label:       linodego.Pointer("A label."),
-				Description: linodego.Pointer("A description."),
+				Label:       new("A label."),
+				Description: new("A description."),
 			},
 		},
 	}
@@ -190,8 +190,8 @@ func TestImageSharing_Suite(t *testing.T) {
 
 	// Next, update the Share Group
 	imageShareGroup, err = client.UpdateImageShareGroup(context.Background(), imageShareGroup.ID, linodego.ImageShareGroupUpdateOptions{
-		Label:       linodego.Pointer("Updated label"),
-		Description: linodego.Pointer("Updated description"),
+		Label:       new("Updated label"),
+		Description: new("Updated description"),
 	})
 	require.NoError(t, err)
 	if imageShareGroup.Label != "Updated label" || imageShareGroup.Description != "Updated description" {
@@ -204,8 +204,8 @@ func TestImageSharing_Suite(t *testing.T) {
 		imageShareGroup.ID,
 		imageShare.ID,
 		linodego.ImageShareGroupUpdateImageOptions{
-			Label:       linodego.Pointer("Updated label"),
-			Description: linodego.Pointer("Updated description"),
+			Label:       new("Updated label"),
+			Description: new("Updated description"),
 		},
 	)
 	require.NoError(t, err)

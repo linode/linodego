@@ -187,7 +187,7 @@ func setupInstanceWithDualStackVPCAndNAT11(t *testing.T, fixturesYaml string) (
 				NAT1To1: &NAT1To1Any,
 			},
 			IPv6: &InstanceConfigInterfaceCreateOptionsIPv6{
-				IsPublic: Pointer(true),
+				IsPublic: new(true),
 				SLAAC: []InstanceConfigInterfaceCreateOptionsIPv6SLAAC{
 					{
 						Range: "/64",

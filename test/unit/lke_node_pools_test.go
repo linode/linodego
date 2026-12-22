@@ -271,10 +271,10 @@ func TestLKEEnterpriseNodePool_Create(t *testing.T) {
 		Count:          2,
 		Type:           "g6-standard-2",
 		Tags:           []string{"testing"},
-		K8sVersion:     linodego.Pointer("v1.31.1+lke1"),
-		UpdateStrategy: linodego.Pointer(linodego.LKENodePoolOnRecycle),
-		Label:          linodego.Pointer("custom-label-create"),
-		FirewallID:     linodego.Pointer(12345),
+		K8sVersion:     new("v1.31.1+lke1"),
+		UpdateStrategy: new(linodego.LKENodePoolOnRecycle),
+		Label:          new("custom-label-create"),
+		FirewallID:     new(12345),
 	}
 
 	base.MockPost("lke/clusters/123/pools", fixtureData)
@@ -285,7 +285,7 @@ func TestLKEEnterpriseNodePool_Create(t *testing.T) {
 	assert.Equal(t, 2, nodePool.Count)
 	assert.Equal(t, "v1.31.1+lke1", *nodePool.K8sVersion)
 	assert.Equal(t, "on_recycle", string(*nodePool.UpdateStrategy))
-	assert.Equal(t, linodego.Pointer("custom-label-create"), nodePool.Label)
+	assert.Equal(t, new("custom-label-create"), nodePool.Label)
 	assert.Equal(t, 12345, *nodePool.FirewallID)
 }
 
@@ -300,10 +300,10 @@ func TestLKENodePoolRDMA_Create(t *testing.T) {
 	createOptions := linodego.LKENodePoolCreateOptions{
 		Count:          6,
 		Type:           "g3-gpu-rtxpro6000-blackwell-rdma-2",
-		K8sVersion:     linodego.Pointer("v1.31.8+lke3"),
-		UpdateStrategy: linodego.Pointer(linodego.LKENodePoolRollingUpdate),
-		Label:          linodego.Pointer("rdma-pool"),
-		FirewallID:     linodego.Pointer(12345),
+		K8sVersion:     new("v1.31.8+lke3"),
+		UpdateStrategy: new(linodego.LKENodePoolRollingUpdate),
+		Label:          new("rdma-pool"),
+		FirewallID:     new(12345),
 		Networking: &linodego.LKENodePoolNetworking{
 			Interfaces: []linodego.LKENodePoolInterface{
 				{Type: linodego.LKENodePoolInterfaceTypeVPC, VPCID: 10001, SubnetID: 20001},
@@ -365,10 +365,10 @@ func TestLKEEnterpriseNodePool_Update(t *testing.T) {
 	defer base.TearDown(t)
 
 	updateOptions := linodego.LKENodePoolUpdateOptions{
-		K8sVersion:     linodego.Pointer("v1.31.1+lke1"),
-		UpdateStrategy: linodego.Pointer(linodego.LKENodePoolRollingUpdate),
-		Label:          linodego.Pointer("custom-label-update"),
-		FirewallID:     linodego.Pointer(12345),
+		K8sVersion:     new("v1.31.1+lke1"),
+		UpdateStrategy: new(linodego.LKENodePoolRollingUpdate),
+		Label:          new("custom-label-update"),
+		FirewallID:     new(12345),
 	}
 
 	base.MockPut("lke/clusters/123/pools/12345", fixtureData)
@@ -377,6 +377,6 @@ func TestLKEEnterpriseNodePool_Update(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "v1.31.1+lke1", *nodePool.K8sVersion)
 	assert.Equal(t, "rolling_update", string(*nodePool.UpdateStrategy))
-	assert.Equal(t, linodego.Pointer("custom-label-update"), nodePool.Label)
+	assert.Equal(t, new("custom-label-update"), nodePool.Label)
 	assert.Equal(t, 12345, *nodePool.FirewallID)
 }

@@ -561,7 +561,7 @@ func TestCloneMonitorAlertDefinitionWithOverrides(t *testing.T) {
 	cloneOpts := linodego.AlertDefinitionCloneOptions{
 		Label:       "test-alert-definition-clone-overrides",
 		Severity:    &severity,
-		Description: linodego.Pointer("cloned alert definition"),
+		Description: new("cloned alert definition"),
 		Scope:       linodego.AlertDefinitionScopeEntity,
 		ChannelIDs:  []int{1},
 		EntityIDs:   []string{"12345"},

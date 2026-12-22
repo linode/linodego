@@ -115,7 +115,7 @@ func TestNodeBalancerConfig_UDP(t *testing.T) {
 		"fixtures/TestNodeBalancerConfig_UDP",
 		func(options *linodego.NodeBalancerConfigCreateOptions) {
 			options.Protocol = linodego.ProtocolUDP
-			options.UDPCheckPort = linodego.Pointer(1234)
+			options.UDPCheckPort = new(1234)
 		},
 	)
 	defer teardown()

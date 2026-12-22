@@ -39,6 +39,6 @@ func TestObjectStorageEndpoint_List(t *testing.T) {
 	assert.Equal(t, "us-iad-obj", ia.Region)
 	assert.Equal(t, linodego.ObjectStorageEndpointIA0, ia.EndpointType)
 	assert.Equal(t, []linodego.ObjectStorageKeyClass{linodego.ObjectStorageKeyClassIA}, ia.SupportedKeyClasses)
-	assert.Equal(t, linodego.Pointer("us"), ia.Country)
-	assert.Equal(t, linodego.Pointer("Washington, DC"), ia.RegionLabel)
+	assert.Equal(t, new("us"), ia.Country)
+	assert.Equal(t, new("Washington, DC"), ia.RegionLabel)
 }

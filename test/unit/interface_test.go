@@ -171,13 +171,13 @@ func TestInterface_CreatePublic(t *testing.T) {
 			IPv4: &linodego.PublicInterfaceIPv4CreateOptions{
 				Addresses: []linodego.PublicInterfaceIPv4AddressCreateOptions{
 					{
-						Address: linodego.Pointer("auto"),
-						Primary: linodego.Pointer(true),
+						Address: new("auto"),
+						Primary: new(true),
 					},
 				},
 			},
 		},
-		FirewallID: linodego.Pointer(123),
+		FirewallID: new(123),
 	}
 
 	iface, err := base.Client.CreateInterface(context.Background(), 123, opts)
@@ -203,7 +203,7 @@ func TestInterface_UpdateVLAN(t *testing.T) {
 
 	opts := linodego.LinodeInterfaceUpdateOptions{
 		DefaultRoute: &linodego.InterfaceDefaultRouteUpdateOptions{
-			IPv6: linodego.Pointer(true),
+			IPv6: new(true),
 		},
 	}
 
@@ -233,15 +233,15 @@ func TestInterface_UpdateVPC(t *testing.T) {
 
 	opts := linodego.LinodeInterfaceUpdateOptions{
 		DefaultRoute: &linodego.InterfaceDefaultRouteUpdateOptions{
-			IPv4: linodego.Pointer(true),
-			IPv6: linodego.Pointer(true),
+			IPv4: new(true),
+			IPv6: new(true),
 		},
 		VPC: &linodego.VPCInterfaceUpdateOptions{
 			IPv4: &linodego.VPCInterfaceIPv4CreateOptions{
 				Addresses: []linodego.VPCInterfaceIPv4AddressCreateOptions{
 					{
-						Address: linodego.Pointer("192.168.23.4"),
-						Primary: linodego.Pointer(true),
+						Address: new("192.168.23.4"),
+						Primary: new(true),
 					},
 				},
 				Ranges: []linodego.VPCInterfaceIPv4RangeCreateOptions{
@@ -302,7 +302,7 @@ func TestInterface_UpdateFirewallID(t *testing.T) {
 	defer base.TearDown(t)
 
 	opts := linodego.LinodeInterfaceUpdateOptions{
-		FirewallID: linodego.Pointer(789),
+		FirewallID: new(789),
 	}
 
 	base.MockPut("linode/instances/123/interfaces/456", fixtureData)
@@ -330,8 +330,8 @@ func TestInterface_Upgrade(t *testing.T) {
 	base.MockPost("linode/instances/123/upgrade-interfaces", fixtureData)
 
 	opts := linodego.LinodeInterfacesUpgradeOptions{
-		ConfigID: linodego.Pointer(123),
-		DryRun:   linodego.Pointer(false),
+		ConfigID: new(123),
+		DryRun:   new(false),
 	}
 
 	iface, err := base.Client.UpgradeInterfaces(context.Background(), 123, opts)
@@ -403,7 +403,7 @@ func TestInterface_UpdateSettings(t *testing.T) {
 	base.MockPut("linode/instances/123/interfaces/settings", fixtureData)
 
 	opts := linodego.InterfaceSettingsUpdateOptions{
-		NetworkHelper: linodego.Pointer(true),
+		NetworkHelper: new(true),
 	}
 
 	settings, err := base.Client.UpdateInterfaceSettings(context.Background(), 123, opts)
