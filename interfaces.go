@@ -18,6 +18,7 @@ type LinodeInterface struct {
 	Public       *PublicInterface       `json:"public"`
 	VPC          *VPCInterface          `json:"vpc"`
 	VLAN         *VLANInterface         `json:"vlan"`
+	FirewallID   *int                   `json:"firewall_id"`
 
 	// RDMAVPC contains the configuration for an RDMA VPC interface attached
 	// to a GPUDirect RDMA capable Linode.
@@ -204,6 +205,7 @@ type LinodeInterfaceUpdateOptions struct {
 	DefaultRoute *InterfaceDefaultRouteUpdateOptions `json:"default_route,omitzero"`
 	Public       *PublicInterfaceCreateOptions       `json:"public,omitzero"`
 	VPC          *VPCInterfaceUpdateOptions          `json:"vpc,omitzero"`
+	FirewallID   *int                                `json:"firewall_id,omitzero"`
 
 	// NOTE: RDMA VPC interfaces may not currently be available to all users.
 	RDMAVPC *RDMAVPCInterfaceUpdateOptions `json:"rdma_vpc,omitzero"`
