@@ -80,7 +80,7 @@ func (n NFSSpace) GetCreateOptions() NFSSpaceCreateOptions {
 	}
 
 	if n.Tags != nil {
-		result.Tags = Pointer(n.Tags)
+		result.Tags = new(n.Tags)
 	}
 
 	return result
@@ -89,12 +89,12 @@ func (n NFSSpace) GetCreateOptions() NFSSpaceCreateOptions {
 // GetUpdateOptions returns the NFS Space fields accepted by UpdateNFSSpace.
 func (n NFSSpace) GetUpdateOptions() NFSSpaceUpdateOptions {
 	result := NFSSpaceUpdateOptions{
-		Label:       Pointer(n.Label),
+		Label:       new(n.Label),
 		Description: n.Description,
 	}
 
 	if n.Tags != nil {
-		result.Tags = Pointer(n.Tags)
+		result.Tags = new(n.Tags)
 	}
 
 	return result

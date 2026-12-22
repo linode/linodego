@@ -44,5 +44,5 @@ func DoublePointer[T any](value T) **T {
 //
 // This is useful for APIs that distinguish between null and omitted fields.
 func DoublePointerNull[T any]() **T {
-	return Pointer[*T](nil)
+	return new((*T)(nil))
 }

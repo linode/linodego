@@ -300,8 +300,8 @@ func TestDatabasePostgres_EngineConfig_Suite(t *testing.T) {
 		Label: "example-db-updated",
 		EngineConfig: &linodego.PostgresDatabaseEngineConfig{
 			PG: &linodego.PostgresDatabaseEngineConfigPG{
-				AutovacuumVacuumThreshold: linodego.Pointer(int32(500)),
-				DeadlockTimeout:           linodego.Pointer(3000),
+				AutovacuumVacuumThreshold: new(int32(500)),
+				DeadlockTimeout:           new(3000),
 			},
 		},
 	}
@@ -348,7 +348,7 @@ func TestDatabasePostgres_EngineConfig_Create_Fails_EmptyDoublePointerValue(t *t
 		Engine: "postgresql/14",
 		EngineConfig: &linodego.PostgresDatabaseEngineConfig{
 			PG: &linodego.PostgresDatabaseEngineConfigPG{
-				PasswordEncryption: linodego.Pointer(""),
+				PasswordEncryption: new(""),
 			},
 		},
 	}
@@ -368,54 +368,54 @@ func createPostgresOptionsModifier() postgresDatabaseModifier {
 		options.Engine = "postgresql/17"
 		options.EngineConfig = &linodego.PostgresDatabaseEngineConfig{
 			PG: &linodego.PostgresDatabaseEngineConfigPG{
-				AutovacuumAnalyzeScaleFactor:     linodego.Pointer(0.1),
-				AutovacuumAnalyzeThreshold:       linodego.Pointer(int32(500)),
-				AutovacuumMaxWorkers:             linodego.Pointer(3),
-				AutovacuumNaptime:                linodego.Pointer(60),
-				AutovacuumVacuumCostDelay:        linodego.Pointer(100), // Reduced to <= 100
-				AutovacuumVacuumCostLimit:        linodego.Pointer(2000),
-				AutovacuumVacuumScaleFactor:      linodego.Pointer(0.2),
-				AutovacuumVacuumThreshold:        linodego.Pointer(int32(500)),
-				BGWriterDelay:                    linodego.Pointer(100),
-				BGWriterFlushAfter:               linodego.Pointer(1000),
-				BGWriterLRUMaxPages:              linodego.Pointer(100),
-				BGWriterLRUMultiplier:            linodego.Pointer(2.0),
-				DeadlockTimeout:                  linodego.Pointer(1000),
-				DefaultToastCompression:          linodego.Pointer("lz4"),
-				IdleInTransactionSessionTimeout:  linodego.Pointer(600),
-				JIT:                              linodego.Pointer(true),
-				MaxFilesPerProcess:               linodego.Pointer(1000),
-				MaxLocksPerTransaction:           linodego.Pointer(64),
-				MaxLogicalReplicationWorkers:     linodego.Pointer(4),
-				MaxParallelWorkers:               linodego.Pointer(8),
-				MaxParallelWorkersPerGather:      linodego.Pointer(2),
-				MaxPredLocksPerTransaction:       linodego.Pointer(64),
-				MaxReplicationSlots:              linodego.Pointer(8), // Adjusted to >= 8
-				MaxSlotWALKeepSize:               linodego.Pointer(int32(512)),
-				MaxStackDepth:                    linodego.Pointer(2097152), // Adjusted to >= 2MB
-				MaxStandbyArchiveDelay:           linodego.Pointer(30000),
-				MaxStandbyStreamingDelay:         linodego.Pointer(30000),
-				MaxWALSenders:                    linodego.Pointer(20), // Adjusted to >= 20
-				MaxWorkerProcesses:               linodego.Pointer(8),
-				PasswordEncryption:               linodego.Pointer("scram-sha-256"),
-				PGPartmanBGWInterval:             linodego.Pointer(3600),
-				PGPartmanBGWRole:                 linodego.Pointer("pg_partman_bgw"),
-				PGStatMonitorPGSMEnableQueryPlan: linodego.Pointer(true),
-				PGStatMonitorPGSMMaxBuckets:      linodego.Pointer(10), // Adjusted to <= 10
-				PGStatStatementsTrack:            linodego.Pointer("top"),
-				TempFileLimit:                    linodego.Pointer(int32(1000)),
-				Timezone:                         linodego.Pointer("UTC"),
-				TrackActivityQuerySize:           linodego.Pointer(1024),
-				TrackCommitTimestamp:             linodego.Pointer("on"),
-				TrackFunctions:                   linodego.Pointer("all"), // Adjusted to valid value
-				TrackIOTiming:                    linodego.Pointer("on"),
-				WALSenderTimeout:                 linodego.Pointer(60000),
-				WALWriterDelay:                   linodego.Pointer(200), // Adjusted to <= 200
+				AutovacuumAnalyzeScaleFactor:     new(0.1),
+				AutovacuumAnalyzeThreshold:       new(int32(500)),
+				AutovacuumMaxWorkers:             new(3),
+				AutovacuumNaptime:                new(60),
+				AutovacuumVacuumCostDelay:        new(100), // Reduced to <= 100
+				AutovacuumVacuumCostLimit:        new(2000),
+				AutovacuumVacuumScaleFactor:      new(0.2),
+				AutovacuumVacuumThreshold:        new(int32(500)),
+				BGWriterDelay:                    new(100),
+				BGWriterFlushAfter:               new(1000),
+				BGWriterLRUMaxPages:              new(100),
+				BGWriterLRUMultiplier:            new(2.0),
+				DeadlockTimeout:                  new(1000),
+				DefaultToastCompression:          new("lz4"),
+				IdleInTransactionSessionTimeout:  new(600),
+				JIT:                              new(true),
+				MaxFilesPerProcess:               new(1000),
+				MaxLocksPerTransaction:           new(64),
+				MaxLogicalReplicationWorkers:     new(4),
+				MaxParallelWorkers:               new(8),
+				MaxParallelWorkersPerGather:      new(2),
+				MaxPredLocksPerTransaction:       new(64),
+				MaxReplicationSlots:              new(8), // Adjusted to >= 8
+				MaxSlotWALKeepSize:               new(int32(512)),
+				MaxStackDepth:                    new(2097152), // Adjusted to >= 2MB
+				MaxStandbyArchiveDelay:           new(30000),
+				MaxStandbyStreamingDelay:         new(30000),
+				MaxWALSenders:                    new(20), // Adjusted to >= 20
+				MaxWorkerProcesses:               new(8),
+				PasswordEncryption:               new("scram-sha-256"),
+				PGPartmanBGWInterval:             new(3600),
+				PGPartmanBGWRole:                 new("pg_partman_bgw"),
+				PGStatMonitorPGSMEnableQueryPlan: new(true),
+				PGStatMonitorPGSMMaxBuckets:      new(10), // Adjusted to <= 10
+				PGStatStatementsTrack:            new("top"),
+				TempFileLimit:                    new(int32(1000)),
+				Timezone:                         new("UTC"),
+				TrackActivityQuerySize:           new(1024),
+				TrackCommitTimestamp:             new("on"),
+				TrackFunctions:                   new("all"), // Adjusted to valid value
+				TrackIOTiming:                    new("on"),
+				WALSenderTimeout:                 new(60000),
+				WALWriterDelay:                   new(200), // Adjusted to <= 200
 			},
-			PGStatMonitorEnable:     linodego.Pointer(true),
+			PGStatMonitorEnable:     new(true),
 			PGLookout:               &linodego.PostgresDatabaseEngineConfigPGLookout{},
-			SharedBuffersPercentage: linodego.Pointer(25.0),
-			WorkMem:                 linodego.Pointer(1024), // Adjusted to <= 1024
+			SharedBuffersPercentage: new(25.0),
+			WorkMem:                 new(1024), // Adjusted to <= 1024
 		}
 	}
 }

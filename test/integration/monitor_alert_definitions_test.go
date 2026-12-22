@@ -105,7 +105,7 @@ func TestMonitorAlertDefinition_smoke(t *testing.T) {
 	createOpts := linodego.AlertDefinitionCreateOptions{
 		Label:       "go-test-alert-definition-create",
 		Severity:    int(linodego.SeverityLow),
-		Description: linodego.Pointer("Test alert definition creation"),
+		Description: new("Test alert definition creation"),
 		ChannelIDs:  []int{channelID},
 		EntityIDs:   nil,
 		GroupBy:     []string{"entity_id"},
@@ -264,7 +264,7 @@ func TestMonitorAlertDefinition_CreateWithIdempotency(t *testing.T) {
 	createOpts := linodego.AlertDefinitionCreateOptions{
 		Label:       uniqueLabel,
 		Severity:    int(linodego.SeverityLow),
-		Description: linodego.Pointer("Test alert definition creation with idempotency"),
+		Description: new("Test alert definition creation with idempotency"),
 		ChannelIDs:  []int{channelID},
 		EntityIDs:   nil,
 		TriggerConditions: &linodego.TriggerConditions{
@@ -364,7 +364,7 @@ func TestMonitorAlertDefinition_Clone(t *testing.T) {
 	createOpts := linodego.AlertDefinitionCreateOptions{
 		Label:       "go-test-alert-definition-clone-source",
 		Severity:    int(linodego.SeverityLow),
-		Description: linodego.Pointer("Source alert definition for clone test"),
+		Description: new("Source alert definition for clone test"),
 		ChannelIDs:  []int{testChannelID},
 		EntityIDs:   nil,
 		GroupBy:     []string{"entity_id"},
@@ -413,7 +413,7 @@ func TestMonitorAlertDefinition_Clone(t *testing.T) {
 	overrideSeverity := int(linodego.SeverityMedium)
 	cloneOpts := linodego.AlertDefinitionCloneOptions{
 		Label:       cloneLabel,
-		Description: linodego.Pointer("Cloned alert definition"),
+		Description: new("Cloned alert definition"),
 		Severity:    &overrideSeverity,
 		ChannelIDs:  []int{testChannelID},
 		TriggerConditions: &linodego.TriggerConditions{

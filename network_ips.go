@@ -8,7 +8,7 @@ import (
 // NOTE: An IP's RDNS can be reset to default using the following pattern:
 //
 //	IPAddressUpdateOptions{
-//		RDNS: linodego.Pointer[*string](nil),
+//		RDNS: new((*string)(nil)),
 //	}
 type IPAddressUpdateOptions struct {
 	// The reverse DNS assigned to this address. For public IPv4 addresses, this will be set to a default value provided by Linode if set to nil.

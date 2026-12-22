@@ -128,7 +128,7 @@ func createVPCWithDualStackSubnet(t *testing.T, client *linodego.Client, vpcModi
 		})[0],
 		IPv6: []VPCCreateOptionsIPv6{
 			{
-				Range: linodego.Pointer("/52"),
+				Range: new("/52"),
 			},
 		},
 		Subnets: []VPCSubnetCreateOptions{
@@ -137,7 +137,7 @@ func createVPCWithDualStackSubnet(t *testing.T, client *linodego.Client, vpcModi
 				IPv4:  TestSubnetIPv4,
 				IPv6: []VPCSubnetCreateOptionsIPv6{
 					{
-						Range: linodego.Pointer("/62"),
+						Range: new("/62"),
 					},
 				},
 			},
@@ -284,7 +284,7 @@ func TestVPC_Subnet_Update_Invalid_data(t *testing.T) {
 	opts := vpcSubnet.GetUpdateOptions()
 	vpcSubnetUpdateOptionsCheck(&opts, vpcSubnet, t)
 
-	opts.Label = linodego.Pointer("invalid_label!")
+	opts.Label = new("invalid_label!")
 	_, err = client.UpdateVPCSubnet(
 		context.Background(),
 		vpc.ID,
@@ -381,7 +381,7 @@ func TestVPC_Subnet_WithRDMAType(t *testing.T) {
 			// GPUDirect RDMA capability not available for now
 			// opts.Region = getRegionsWithCaps(t, client, []RegionCapability{linodego.CapabilityVPCs, linodego.CapabilityGPUDirectRDMA})[0]
 			opts.Region = getRegionsWithCaps(t, client, []RegionCapability{linodego.CapabilityVPCs})[0]
-			opts.VPCType = linodego.Pointer(linodego.VPCTypeRDMA)
+			opts.VPCType = new(linodego.VPCTypeRDMA)
 		},
 	)
 	defer teardown()
@@ -419,7 +419,7 @@ func TestVPC_Subnet_WithNATGateway(t *testing.T) {
 			{
 				Label: "linodego-vpc-test" + getUniqueText(),
 				IPv4:  TestSubnetIPv4,
-				NATGateway: linodego.Pointer(
+				NATGateway: new(
 					linodego.VPCSubnetCreateOptionsNATGateway{
 						ID: linodego.DoublePointer(gatewayCreated.ID),
 					},
