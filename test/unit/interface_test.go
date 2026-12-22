@@ -302,7 +302,7 @@ func TestInterface_UpdateFirewallID(t *testing.T) {
 	defer base.TearDown(t)
 
 	opts := linodego.LinodeInterfaceUpdateOptions{
-		FirewallID: linodego.Pointer(789),
+		FirewallID: new(789),
 	}
 
 	base.MockPut("linode/instances/123/interfaces/456", fixtureData)
