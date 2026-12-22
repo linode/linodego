@@ -29,8 +29,8 @@ func TestVPC_Create(t *testing.T) {
 			{ID: 1, Label: "subnet-1"},
 			{ID: 2, Label: "subnet-2"},
 		},
-		Created: linodego.Pointer(time.Now()),
-		Updated: linodego.Pointer(time.Now()),
+		Created: new(time.Now()),
+		Updated: new(time.Now()),
 	})
 
 	vpc, err := base.Client.CreateVPC(context.Background(), linodego.VPCCreateOptions{
@@ -39,12 +39,12 @@ func TestVPC_Create(t *testing.T) {
 		Region:      "us-east",
 		IPv6: []linodego.VPCCreateOptionsIPv6{
 			{
-				Range:           linodego.Pointer("/52"),
-				AllocationClass: linodego.Pointer("test"),
+				Range:           new("/52"),
+				AllocationClass: new("test"),
 			},
 		},
 		Subnets: []linodego.VPCSubnetCreateOptions{
-			{Label: "subnet-1", NATGateway: linodego.Pointer(linodego.VPCSubnetCreateOptionsNATGateway{ID: linodego.DoublePointer(42)})},
+			{Label: "subnet-1", NATGateway: new(linodego.VPCSubnetCreateOptionsNATGateway{ID: linodego.DoublePointer(42)})},
 			{Label: "subnet-2"},
 		},
 	})

@@ -21,16 +21,16 @@ func TestNodeBalancers_UDP(t *testing.T) {
 	base.MockPost("nodebalancers", createFixture)
 
 	opts := linodego.NodeBalancerCreateOptions{
-		Label:                 linodego.Pointer("foobar"),
+		Label:                 new("foobar"),
 		Region:                "us-mia",
-		ClientUDPSessThrottle: linodego.Pointer(5),
+		ClientUDPSessThrottle: new(5),
 		Configs: []linodego.NodeBalancerConfigCreateOptions{
 			{
 				Protocol:     linodego.ProtocolUDP,
 				Port:         1234,
 				Algorithm:    linodego.AlgorithmRingHash,
 				Stickiness:   linodego.StickinessSourceIP,
-				UDPCheckPort: linodego.Pointer(80),
+				UDPCheckPort: new(80),
 			},
 		},
 	}

@@ -199,7 +199,7 @@ func TestNodeBalancer_UDP(t *testing.T) {
 		"fixtures/TestNodeBalancer_UDP",
 		[]nbModifier{
 			func(options *linodego.NodeBalancerCreateOptions) {
-				options.ClientUDPSessThrottle = linodego.Pointer(5)
+				options.ClientUDPSessThrottle = new(5)
 			},
 		},
 	)
