@@ -186,6 +186,18 @@ func doPOSTRequest[T, O any](
 	endpoint string,
 	options ...O,
 ) (*T, error) {
+	return doPOSTRequestWithHeaders[T, O](ctx, client, endpoint, nil, options...)
+}
+
+// doPOSTRequestWithHeaders behaves like doPOSTRequest but also applies the given
+// per-request headers (for example, Idempotency-Key).
+func doPOSTRequestWithHeaders[T, O any](
+	ctx context.Context,
+	client *Client,
+	endpoint string,
+	headers http.Header,
+	options ...O,
+) (*T, error) {
 	var resultType T
 
 	numOpts := len(options)
@@ -195,6 +207,7 @@ func doPOSTRequest[T, O any](
 
 	params := requestParams{
 		Response: &resultType,
+		Headers:  headers,
 	}
 
 	if numOpts > 0 && !isNil(options[0]) {

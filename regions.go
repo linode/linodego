@@ -64,6 +64,7 @@ const (
 	CapabilityVPCsExtra                        RegionCapability = "VPCs Extra"
 	CapabilityVPCCustomIPv4Ranges              RegionCapability = "Custom VPC IPv4 Ranges"
 	CapabilityNATGateway                       RegionCapability = "NAT Gateway"
+	CapabilityBulkProvisioning                 RegionCapability = "Bulk Provisioning"
 )
 
 // Region-related endpoints have a custom expiry time as the
