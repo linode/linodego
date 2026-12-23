@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"regexp"
 	"testing"
 
 	"github.com/jarcoal/httpmock"
@@ -366,6 +368,17 @@ func TestCreateInstance_IPv4ReservedIPs(t *testing.T) {
 
 const bulkOperationID = "550e8400-e29b-41d4-a716-446655440000"
 
+func TestNewIdempotencyKey_IsUUIDv4(t *testing.T) {
+	uuidV4 := regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
+
+	first := linodego.NewIdempotencyKey()
+	second := linodego.NewIdempotencyKey()
+
+	assert.Regexp(t, uuidV4, first)
+	assert.Regexp(t, uuidV4, second)
+	assert.NotEqual(t, first, second)
+}
+
 func TestInstance_BulkProvisionInstances(t *testing.T) {
 	fixtureData, err := fixtures.GetFixture("instance_bulk_provision_create")
 	assert.NoError(t, err)
@@ -401,10 +414,88 @@ func TestInstance_BulkProvisionInstances(t *testing.T) {
 		mockRequestBodyValidate(t, bulkOptions, fixtureData),
 	)
 
-	response, err := base.Client.BulkProvisionInstances(context.Background(), bulkOptions)
+	response, err := base.Client.BulkProvisionInstances(context.Background(), bulkOptions, nil)
 	assert.NoError(t, err)
 	require.NotNil(t, response)
 	assert.Equal(t, bulkOperationID, response.OperationID)
+}
+
+func TestInstance_BulkProvisionInstances_IdempotencyKey(t *testing.T) {
+	fixtureData, err := fixtures.GetFixture("instance_bulk_provision_create")
+	assert.NoError(t, err)
+
+	bulkOptions := linodego.InstanceBulkProvisioningOptions{
+		Region: "us-east",
+		Linodes: []linodego.InstanceBulkProvisioningLinodeOptions{
+			{
+				Type:           "g6-standard-1",
+				Image:          "linode/ubuntu22.04",
+				AuthorizedKeys: []string{},
+				Networking: &linodego.InstanceBulkProvisioningLinodeNetworkingOptions{
+					Interfaces: []linodego.InstanceBulkProvisioningLinodeNetworkingInterfaceOptions{
+						{
+							DefaultRoute: linodego.InstanceBulkProvisioningLinodeNetworkingInterfaceDefaultRouteOptions{
+								IPv4: true,
+							},
+						},
+					},
+				},
+				Quantity: 2,
+			},
+		},
+	}
+
+	uuidV4 := regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
+
+	t.Run("explicit key is sent as Idempotency-Key header", func(t *testing.T) {
+		client := createMockClient(t)
+
+		var received []string
+		httpmock.RegisterRegexpResponder("POST", mockRequestURL(t, "/linode/bulk-provisions"),
+			func(req *http.Request) (*http.Response, error) {
+				received = append(received, req.Header.Get("Idempotency-Key"))
+				return httpmock.NewJsonResponse(http.StatusOK, fixtureData)
+			})
+
+		key := "retry-safe-key-123"
+		_, err := client.BulkProvisionInstances(context.Background(), bulkOptions, &key)
+		require.NoError(t, err)
+
+		// Retrying with the same key must send the same header.
+		_, err = client.BulkProvisionInstances(context.Background(), bulkOptions, &key)
+		require.NoError(t, err)
+
+		assert.Equal(t, []string{key, key}, received)
+	})
+
+	t.Run("nil key generates a UUID v4 header", func(t *testing.T) {
+		client := createMockClient(t)
+
+		var received []string
+		httpmock.RegisterRegexpResponder("POST", mockRequestURL(t, "/linode/bulk-provisions"),
+			func(req *http.Request) (*http.Response, error) {
+				received = append(received, req.Header.Get("Idempotency-Key"))
+				return httpmock.NewJsonResponse(http.StatusOK, fixtureData)
+			})
+
+		_, err := client.BulkProvisionInstances(context.Background(), bulkOptions, nil)
+		require.NoError(t, err)
+		_, err = client.BulkProvisionInstances(context.Background(), bulkOptions, nil)
+		require.NoError(t, err)
+
+		require.Len(t, received, 2)
+		assert.Regexp(t, uuidV4, received[0])
+		assert.Regexp(t, uuidV4, received[1])
+		assert.NotEqual(t, received[0], received[1], "each call without a key should get a new key")
+	})
+
+	t.Run("empty key is rejected", func(t *testing.T) {
+		client := createMockClient(t)
+
+		empty := ""
+		_, err := client.BulkProvisionInstances(context.Background(), bulkOptions, &empty)
+		assert.Error(t, err)
+	})
 }
 
 func TestInstance_ListBulkProvisioningOperations(t *testing.T) {

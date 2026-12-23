@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
+	"net/http"
 	"time"
 
 	"github.com/linode/linodego/v3/internal/parseabletime"
@@ -655,9 +656,34 @@ func (c *Client) MigrateInstance(ctx context.Context, linodeID int, opts Instanc
 	return doPOSTRequestNoResponseBody(ctx, c, e, opts)
 }
 
-// BulkProvisionInstances enables provisioning Linode Instances in bulk
-func (c *Client) BulkProvisionInstances(ctx context.Context, opts InstanceBulkProvisioningOptions) (*InstanceBulkProvisioningResponse, error) {
-	return doPOSTRequest[InstanceBulkProvisioningResponse](ctx, c, "linode/bulk-provisions", opts)
+// BulkProvisionInstances enables provisioning Linode Instances in bulk.
+//
+// The request is sent with an Idempotency-Key header. If idempotencyKey is nil, a key is
+// generated for this call only. The SDK reuses that key on its own internal retries, but
+// a caller who retries after a lost response must pass the same key explicitly. Otherwise,
+// the API treats the retry as a new request and creates another batch of Linodes.
+//
+// Use NewIdempotencyKey to create a key up front and store it for retries.
+// An empty, non-nil key is rejected.
+func (c *Client) BulkProvisionInstances(
+	ctx context.Context,
+	opts InstanceBulkProvisioningOptions,
+	idempotencyKey *string,
+) (*InstanceBulkProvisioningResponse, error) {
+	key := NewIdempotencyKey()
+
+	if idempotencyKey != nil {
+		if *idempotencyKey == "" {
+			return nil, fmt.Errorf("idempotency key must not be empty")
+		}
+
+		key = *idempotencyKey
+	}
+
+	headers := http.Header{}
+	headers.Set("Idempotency-Key", key)
+
+	return doPOSTRequestWithHeaders[InstanceBulkProvisioningResponse](ctx, c, "linode/bulk-provisions", headers, opts)
 }
 
 // ListInstanceBulkProvisioningOperations lists all linode bulk provisioning operations associated with the account
