@@ -376,15 +376,15 @@ func TestInstance_BulkProvisionInstances(t *testing.T) {
 
 	bulkOptions := linodego.InstanceBulkProvisioningOptions{
 		Region: "us-east",
-		Linodes: []linodego.InstanceBulkProvisioningLinode{
+		Linodes: []linodego.InstanceBulkProvisioningLinodeOptions{
 			{
 				Type:           "g6-standard-1",
 				Image:          "linode/ubuntu22.04",
 				AuthorizedKeys: []string{"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample"},
-				Networking: linodego.InstanceBulkProvisioningLinodeNetworking{
-					Interfaces: []linodego.InstanceBulkProvisioningLinodeNetworkingInterface{
+				Networking: &linodego.InstanceBulkProvisioningLinodeNetworkingOptions{
+					Interfaces: []linodego.InstanceBulkProvisioningLinodeNetworkingInterfaceOptions{
 						{
-							DefaultRoute: linodego.InstanceBulkProvisioningLinodeNetworkingInterfaceDefaultRoute{
+							DefaultRoute: linodego.InstanceBulkProvisioningLinodeNetworkingInterfaceDefaultRouteOptions{
 								IPv4: true,
 							},
 						},

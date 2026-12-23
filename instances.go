@@ -166,8 +166,8 @@ type InstancePasswordResetOptions struct {
 
 // InstanceBulkProvisioningOptions specifies various Instance creation fields when creating in bulk.
 type InstanceBulkProvisioningOptions struct {
-	Region  string                           `json:"region"`
-	Linodes []InstanceBulkProvisioningLinode `json:"linodes"`
+	Region  string                                  `json:"region"`
+	Linodes []InstanceBulkProvisioningLinodeOptions `json:"linodes"`
 }
 
 type InstanceBulkProvisioningResponse struct {
@@ -198,28 +198,28 @@ type InstanceBulkProvisioningEntity struct {
 	ID int `json:"id"`
 }
 
-type InstanceBulkProvisioningLinode struct {
-	Type           string                                        `json:"type"`
-	Image          string                                        `json:"image"`
-	AuthorizedKeys []string                                      `json:"authorized_keys"`
-	PlacementGroup *InstanceBulkProvisioningLinodePlacementGroup `json:"placement_group,omitzero"`
-	Networking     InstanceBulkProvisioningLinodeNetworking      `json:"networking"`
-	Quantity       int                                           `json:"quantity"`
+type InstanceBulkProvisioningLinodeOptions struct {
+	Type           string                                               `json:"type"`
+	Image          string                                               `json:"image"`
+	AuthorizedKeys []string                                             `json:"authorized_keys"`
+	PlacementGroup *InstanceBulkProvisioningLinodePlacementGroupOptions `json:"placement_group,omitzero"`
+	Networking     *InstanceBulkProvisioningLinodeNetworkingOptions     `json:"networking"`
+	Quantity       int                                                  `json:"quantity"`
 }
 
-type InstanceBulkProvisioningLinodePlacementGroup struct {
+type InstanceBulkProvisioningLinodePlacementGroupOptions struct {
 	ID int `json:"id"`
 }
 
-type InstanceBulkProvisioningLinodeNetworking struct {
-	Interfaces []InstanceBulkProvisioningLinodeNetworkingInterface `json:"interfaces"`
+type InstanceBulkProvisioningLinodeNetworkingOptions struct {
+	Interfaces []InstanceBulkProvisioningLinodeNetworkingInterfaceOptions `json:"interfaces"`
 }
 
-type InstanceBulkProvisioningLinodeNetworkingInterface struct {
-	DefaultRoute InstanceBulkProvisioningLinodeNetworkingInterfaceDefaultRoute `json:"default_route"`
+type InstanceBulkProvisioningLinodeNetworkingInterfaceOptions struct {
+	DefaultRoute InstanceBulkProvisioningLinodeNetworkingInterfaceDefaultRouteOptions `json:"default_route"`
 }
 
-type InstanceBulkProvisioningLinodeNetworkingInterfaceDefaultRoute struct {
+type InstanceBulkProvisioningLinodeNetworkingInterfaceDefaultRouteOptions struct {
 	IPv4 bool `json:"ipv4"`
 }
 
