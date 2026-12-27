@@ -22,11 +22,16 @@ type VPCSubnetLinode struct {
 	Interfaces []VPCSubnetLinodeInterface `json:"interfaces"`
 }
 
+// VPCSubnetDatabaseIPv6Range represents an IPv6 range assigned to a database on a VPC subnet.
+type VPCSubnetDatabaseIPv6Range struct {
+	Range string `json:"range"`
+}
+
 // VPCSubnetDatabase represents a Linode currently assigned to a VPC subnet.
 type VPCSubnetDatabase struct {
-	ID         int      `json:"id"`
-	IPv4Range  *string  `json:"ipv4_range"`
-	IPv6Ranges []string `json:"ipv6_ranges"`
+	ID         int                           `json:"id"`
+	IPv4Range  *string                       `json:"ipv4_range"`
+	IPv6Ranges []VPCSubnetDatabaseIPv6Range `json:"ipv6_ranges"`
 }
 
 // VPCSubnetNodebalancersRanges represents a single range assigned to a node balancer.
