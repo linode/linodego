@@ -246,6 +246,7 @@ func TestVolume_WaitForLinodeID(t *testing.T) {
 	client, teardownWait := createTestClient(t, "fixtures/TestVolume_WaitForLinodeID_waiting")
 	defer teardownWait()
 
+	ctx = waitContext(t, 40*time.Second)
 	v, errWait := client.WaitForVolumeLinodeID(ctx, volume.ID, &instance.ID)
 	if errWait != nil {
 		t.Errorf("Error waiting for volume %d to attach to instance %d: %s", volume.ID, instance.ID, errWait)
