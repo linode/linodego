@@ -127,19 +127,19 @@ func (n NFSFilesystem) GetCreateOptions() NFSFilesystemCreateOptions {
 	result := NFSFilesystemCreateOptions{
 		Label:            n.Label,
 		Region:           n.Region,
-		MaxCapacityBytes: Pointer(n.MaxCapacityBytes),
+		MaxCapacityBytes: new(n.MaxCapacityBytes),
 	}
 
 	if n.MaxFileCount != nil {
-		result.MaxFileCount = Pointer(n.MaxFileCount)
+		result.MaxFileCount = new(n.MaxFileCount)
 	}
 
 	if n.ProtocolVersions != nil {
-		result.ProtocolVersions = Pointer(n.ProtocolVersions)
+		result.ProtocolVersions = new(n.ProtocolVersions)
 	}
 
 	if n.Tags != nil {
-		result.Tags = Pointer(n.Tags)
+		result.Tags = new(n.Tags)
 	}
 
 	return result
@@ -148,16 +148,16 @@ func (n NFSFilesystem) GetCreateOptions() NFSFilesystemCreateOptions {
 // GetUpdateOptions returns the NFS Filesystem fields accepted by UpdateNFSFilesystem.
 func (n NFSFilesystem) GetUpdateOptions() NFSFilesystemUpdateOptions {
 	result := NFSFilesystemUpdateOptions{
-		Label:            Pointer(n.Label),
-		MaxCapacityBytes: Pointer(n.MaxCapacityBytes),
+		Label:            new(n.Label),
+		MaxCapacityBytes: new(n.MaxCapacityBytes),
 	}
 
 	if n.MaxFileCount != nil {
-		result.MaxFileCount = Pointer(n.MaxFileCount)
+		result.MaxFileCount = new(n.MaxFileCount)
 	}
 
 	if n.Tags != nil {
-		result.Tags = Pointer(n.Tags)
+		result.Tags = new(n.Tags)
 	}
 
 	return result

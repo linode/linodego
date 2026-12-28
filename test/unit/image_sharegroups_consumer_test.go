@@ -22,7 +22,7 @@ func TestImageShareGroup_Consumer_CreateToken(t *testing.T) {
 
 	requestData := linodego.ImageShareGroupCreateTokenOptions{
 		ValidForShareGroupUUID: "e3407945-5946-40f9-9732-d3c58b131ec0",
-		Label:                  linodego.Pointer("my_token"),
+		Label:                  new("my_token"),
 	}
 
 	base.MockPost("images/sharegroups/tokens", fixtureData)

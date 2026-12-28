@@ -26,7 +26,7 @@ func TestEventPoller_InstancePower(t *testing.T) {
 		Image:    "linode/ubuntu22.04",
 		RootPass: randPassword(),
 		Label:    "go-ins-poll-test",
-		Booted:   linodego.Pointer(false),
+		Booted:   new(false),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -52,7 +52,7 @@ func TestEventPoller_InstancePower(t *testing.T) {
 	}
 
 	opts := linodego.InstanceBootOptions{
-		ConfigID: linodego.Pointer(0),
+		ConfigID: new(0),
 	}
 	if err := client.BootInstance(context.Background(), instance.ID, opts); err != nil {
 		t.Fatal(err)
@@ -158,7 +158,7 @@ func TestEventPoller_Secondary(t *testing.T) {
 		Region: getRegionsWithCaps(t, client, []linodego.RegionCapability{linodego.CapabilityLinodes})[0],
 		Type:   "g6-nanode-1",
 		Label:  "go-ins-poll-test",
-		Booted: linodego.Pointer(false),
+		Booted: new(false),
 	})
 	if err != nil {
 		t.Fatal(err)

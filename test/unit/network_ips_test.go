@@ -25,7 +25,7 @@ func TestIPUpdateAddress(t *testing.T) {
 	})
 
 	updatedIP, err := base.Client.UpdateIPAddress(context.Background(), ip, linodego.IPAddressUpdateOptions{
-		Reserved: linodego.Pointer(true),
+		Reserved: new(true),
 	})
 	assert.NoError(t, err, "Expected no error when updating IP address")
 	assert.NotNil(t, updatedIP, "Expected non-nil updated IP address")
@@ -39,8 +39,8 @@ func TestIPUpdateAddress_BothFields(t *testing.T) {
 
 	rdns := "test.example.org"
 	opts := linodego.IPAddressUpdateOptions{
-		RDNS:     linodego.Pointer(&rdns),
-		Reserved: linodego.Pointer(true),
+		RDNS:     new(&rdns),
+		Reserved: new(true),
 	}
 
 	httpmock.RegisterRegexpResponder("PUT", mockRequestURL(t, "/networking/ips/192.168.1.1"),

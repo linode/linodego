@@ -45,7 +45,7 @@ func TestNodeBalancer_Create(t *testing.T) {
 				Region:              "us-east",
 				Tags:                []string{"test", "example"},
 				Type:                linodego.NBTypePremium,
-				BackendConnectivity: linodego.Pointer(linodego.NBBackendConnectivityIPv6),
+				BackendConnectivity: new(linodego.NBBackendConnectivityIPv6),
 			},
 			fixture:    "nodebalancer_create_with_backend_connectivity",
 			expectIPv4: "192.0.2.3",
@@ -254,7 +254,7 @@ func TestNodeBalancer_Create_BackendConnectivityRequestBody(t *testing.T) {
 		Label:               String("Test Premium NodeBalancer"),
 		Region:              "us-east",
 		Type:                linodego.NBTypePremium,
-		BackendConnectivity: linodego.Pointer(linodego.NBBackendConnectivityIPv6),
+		BackendConnectivity: new(linodego.NBBackendConnectivityIPv6),
 	}
 
 	httpmock.RegisterRegexpResponder("POST", mockRequestURL(t, "/nodebalancers"),
@@ -269,7 +269,7 @@ func TestNodeBalancer_GetCreateOptions_OmitsUndefinedBackendConnectivity(t *test
 	nb := linodego.NodeBalancer{
 		Label:               String("Existing NodeBalancer"),
 		Region:              "us-west",
-		BackendConnectivity: linodego.Pointer(linodego.NBBackendConnectivityUndefined),
+		BackendConnectivity: new(linodego.NBBackendConnectivityUndefined),
 	}
 
 	opts := nb.GetCreateOptions()
@@ -280,7 +280,7 @@ func TestNodeBalancer_GetCreateOptions_CopiesExplicitBackendConnectivity(t *test
 	nb := linodego.NodeBalancer{
 		Label:               String("Existing NodeBalancer"),
 		Region:              "us-west",
-		BackendConnectivity: linodego.Pointer(linodego.NBBackendConnectivityIPv6),
+		BackendConnectivity: new(linodego.NBBackendConnectivityIPv6),
 	}
 
 	opts := nb.GetCreateOptions()

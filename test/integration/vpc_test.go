@@ -354,7 +354,7 @@ func TestVPC_IPv4Ranges(t *testing.T) {
 			options.Region = regions[0]
 			options.IPv4 = []linodego.VPCCreateOptionsIPv4{
 				{
-					Range: linodego.Pointer(ipv4Range),
+					Range: new(ipv4Range),
 				},
 			}
 		},
@@ -386,7 +386,7 @@ func TestVPC_IPv4Ranges(t *testing.T) {
 	updateOpts := linodego.VPCUpdateOptions{
 		Label: vpc.Label,
 		IPv4: []linodego.VPCUpdateOptionsIPv4{
-			{Range: linodego.Pointer(newIPv4Range)},
+			{Range: new(newIPv4Range)},
 		},
 	}
 
@@ -431,7 +431,7 @@ func TestVPC_WithRDMAType(t *testing.T) {
 		// GPUDirect RDMA capability not available for now
 		// options.Region = getRegionsWithCaps(t, client, []RegionCapability{linodego.CapabilityVPCs, linodego.CapabilityGPUDirectRDMA})[0]
 		options.Region = getRegionsWithCaps(t, client, []RegionCapability{linodego.CapabilityVPCs})[0]
-		options.VPCType = linodego.Pointer(linodego.VPCTypeRDMA)
+		options.VPCType = new(linodego.VPCTypeRDMA)
 	}}...)
 	require.NoError(t, err, "Error creating VPC with RDMA type")
 	defer vpcTeardown()
@@ -470,10 +470,10 @@ func TestVPC_WithRDMATypeAndIPv6_Fail(t *testing.T) {
 		// GPUDirect RDMA capability not available for now
 		// Region:  getRegionsWithCaps(t, client, []RegionCapability{linodego.CapabilityVPCs, linodego.CapabilityGPUDirectRDMA})[0]
 		Region:  getRegionsWithCaps(t, client, []RegionCapability{linodego.CapabilityVPCs})[0],
-		VPCType: linodego.Pointer(linodego.VPCTypeRDMA),
+		VPCType: new(linodego.VPCTypeRDMA),
 		IPv6: []VPCCreateOptionsIPv6{
 			{
-				Range: linodego.Pointer("/52"),
+				Range: new("/52"),
 			},
 		},
 	}

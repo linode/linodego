@@ -124,7 +124,7 @@ func TestNATGateway_AssignReservedIP(t *testing.T) {
 		t,
 		"fixtures/TestNATGateway_Assign_ReservedIP",
 		func(opts *linodego.NATGatewayCreateOptions) {
-			opts.UseAutoscaling = linodego.Pointer(false)
+			opts.UseAutoscaling = new(false)
 		},
 	)
 	reservedIP := setupNATGatewayReservedIP(t, client, gatewayCreated.Region)
@@ -161,7 +161,7 @@ func TestNATGateway_GetLinodeInterfaces(t *testing.T) {
 		t,
 		"fixtures/TestNATGateway_GetLinodeInterfaces",
 		func(opts *linodego.NATGatewayCreateOptions) {
-			opts.UseAutoscaling = linodego.Pointer(false)
+			opts.UseAutoscaling = new(false)
 		},
 	)
 	reservedIP := setupNATGatewayReservedIP(t, client, gatewayCreated.Region)
@@ -186,7 +186,7 @@ func TestNATGateway_GetLinodeInterfaces(t *testing.T) {
 	require.NoErrorf(t, err, "Error creating VPC with subnet: %v", err)
 
 	vpcSubnetUpdateOpts := linodego.VPCSubnetUpdateOptions{
-		NATGateway: linodego.Pointer(linodego.VPCSubnetUpdateOptionsNATGateway{ID: linodego.DoublePointer(gatewayCreated.ID)}),
+		NATGateway: new(linodego.VPCSubnetUpdateOptionsNATGateway{ID: linodego.DoublePointer(gatewayCreated.ID)}),
 	}
 	vpcSubnet, err = client.UpdateVPCSubnet(context.Background(), vpc.ID, vpcSubnet.ID, vpcSubnetUpdateOpts)
 	require.NoErrorf(t, err, "Error updating VPC subnet with NAT Gateway: %v", err)
@@ -198,14 +198,14 @@ func TestNATGateway_GetLinodeInterfaces(t *testing.T) {
 		[]linodego.LinodeInstanceInterfaceCreateOptions{
 			{
 				LinodeInterfaceCreateOptions: linodego.LinodeInterfaceCreateOptions{
-					FirewallID: linodego.Pointer(firewallID),
+					FirewallID: new(firewallID),
 					VPC: &linodego.VPCInterfaceCreateOptions{
 						SubnetID: vpcSubnet.ID,
 						IPv4: &linodego.VPCInterfaceIPv4CreateOptions{
 							Addresses: []linodego.VPCInterfaceIPv4AddressCreateOptions{
 								{
-									Address: linodego.Pointer("auto"),
-									Primary: linodego.Pointer(true),
+									Address: new("auto"),
+									Primary: new(true),
 								},
 							},
 						},

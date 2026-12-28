@@ -32,7 +32,7 @@ func setupVolumeAttachedToLinode(
 	client, fixtureTeardown := createTestClient(t, fixturesYaml)
 
 	instance, err := createInstance(t, client, true, func(l *linodego.Client, options *linodego.InstanceCreateOptions) {
-		options.Booted = linodego.Pointer(true)
+		options.Booted = new(true)
 	})
 	require.NoErrorf(t, err, "Error setting up Linode instance: %v", err)
 

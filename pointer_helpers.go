@@ -1,26 +1,5 @@
 package linodego
 
-// Pointer takes a value of any type T and returns a pointer to that value.
-//
-// Example:
-//
-//	booted := true
-//
-//	createOpts := linodego.InstanceCreateOptions{
-//		Booted: &booted,
-//	}
-//
-// can be replaced with
-//
-//	createOpts := linodego.InstanceCreateOptions{
-//		Booted: new(true),
-//	}
-//
-// Deprecated: As of Go 1.26, use the built-in new(value) instead.
-func Pointer[T any](value T) *T {
-	return new(value)
-}
-
 // DoublePointer creates a double pointer to a value of type T.
 //
 // This is useful for APIs that distinguish between null and omitted fields.
@@ -44,5 +23,5 @@ func DoublePointer[T any](value T) **T {
 //
 // This is useful for APIs that distinguish between null and omitted fields.
 func DoublePointerNull[T any]() **T {
-	return Pointer[*T](nil)
+	return new((*T)(nil))
 }

@@ -162,9 +162,9 @@ func TestInstance_Create(t *testing.T) {
 		Label:             "new-instance",
 		Image:             "linode/ubuntu22.04",
 		RootPass:          "securepassword",
-		MaintenancePolicy: linodego.Pointer("linode/migrate"),
-		Kernel:            linodego.Pointer("linode/6.15.7-x86_64-linode169"),
-		BootSize:          linodego.Pointer(9000),
+		MaintenancePolicy: new("linode/migrate"),
+		Kernel:            new("linode/6.15.7-x86_64-linode169"),
+		BootSize:          new(9000),
 		Alerts: &linodego.InstanceACLPAlertsOptions{
 			SystemAlerts: []int{123, 456},
 			UserAlerts:   []int{555},
@@ -195,7 +195,7 @@ func TestInstance_Update(t *testing.T) {
 
 	updateOptions := linodego.InstanceUpdateOptions{
 		Label:             "updated-instance",
-		MaintenancePolicy: linodego.Pointer("linode/power_off_on"),
+		MaintenancePolicy: new("linode/power_off_on"),
 		Alerts: &linodego.InstanceAlert{
 			SystemAlerts: []int{123, 456},
 			UserAlerts:   []int{555},
@@ -230,7 +230,7 @@ func TestInstance_Boot(t *testing.T) {
 
 	base.MockPost("linode/instances/123/boot", nil)
 
-	opts := linodego.InstanceBootOptions{ConfigID: linodego.Pointer(0)}
+	opts := linodego.InstanceBootOptions{ConfigID: new(0)}
 
 	err := base.Client.BootInstance(context.Background(), 123, opts)
 	assert.NoError(t, err)
@@ -243,7 +243,7 @@ func TestInstance_Reboot(t *testing.T) {
 
 	base.MockPost("linode/instances/123/reboot", nil)
 
-	opts := linodego.InstanceRebootOptions{ConfigID: linodego.Pointer(0)}
+	opts := linodego.InstanceRebootOptions{ConfigID: new(0)}
 
 	err := base.Client.RebootInstance(context.Background(), 123, opts)
 	assert.NoError(t, err)
