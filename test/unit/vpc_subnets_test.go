@@ -76,6 +76,8 @@ func TestVPCSubnet_Get(t *testing.T) {
 	assert.Equal(t, "Subnet A", subnet.Label, "Expected subnet label to match")
 	assert.Equal(t, "192.0.2.13/24", subnet.IPv4, "Expected subnet IPv4 to match")
 	assert.Equal(t, "fd71:1140:a9d0::/52", subnet.IPv6[0].Range)
+	assert.Equal(t, linodego.VPCIPv6RangeScopeVPC, *subnet.IPv6[0].Scope)
+	assert.Equal(t, linodego.VPCIPv6RangeScopeVPC, *subnet.GetCreateOptions().IPv6[0].Scope)
 
 	assert.Equal(t, 111, subnet.Linodes[0].ID, "Expected Linode ID to match")
 

@@ -56,6 +56,12 @@ func TestInstanceConfigInterface_Get(t *testing.T) {
 	assert.Equal(t, "1234::5678/64", iface.IPv6.SLAAC[0].Range)
 	assert.Equal(t, "1234::5678", iface.IPv6.SLAAC[0].Address)
 	assert.Equal(t, "1234::5678/64", iface.IPv6.Ranges[0].Range)
+	assert.Equal(t, linodego.VPCIPv6RangeScopeGlobal, *iface.IPv6.SLAAC[0].Scope)
+	assert.Equal(t, linodego.VPCIPv6RangeScopeGlobal, *iface.IPv6.Ranges[0].Scope)
+
+	createOpts := iface.GetCreateOptions()
+	assert.Equal(t, linodego.VPCIPv6RangeScopeGlobal, *createOpts.IPv6.SLAAC[0].Scope)
+	assert.Equal(t, linodego.VPCIPv6RangeScopeGlobal, *createOpts.IPv6.Ranges[0].Scope)
 	assert.True(t, *iface.IPv6.IsPublic)
 }
 

@@ -101,6 +101,9 @@ type VPCSubnetNATGatewayPortsetPort struct {
 // NOTE: IPv6 VPCs may not currently be available to all users.
 type VPCSubnetCreateOptionsIPv6 struct {
 	Range *string `json:"range,omitzero"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope,omitzero"`
 }
 
 type VPCSubnetUpdateOptions struct {
@@ -147,6 +150,7 @@ func (v VPCSubnet) GetCreateOptions() VPCSubnetCreateOptions {
 		IPv6: mapSlice(v.IPv6, func(i VPCIPv6Range) VPCSubnetCreateOptionsIPv6 {
 			return VPCSubnetCreateOptionsIPv6{
 				Range: copyValue(&i.Range),
+				Scope: copyValue(i.Scope),
 			}
 		}),
 		NATGateway: natGateway,

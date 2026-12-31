@@ -68,6 +68,9 @@ type VPCIP struct {
 	IPv6IsPublic  *bool              `json:"ipv6_is_public"`
 	IPv6Addresses []VPCIPIPv6Address `json:"ipv6_addresses"`
 
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	IPv6RangeScope *VPCIPv6RangeScope `json:"ipv6_range_scope"`
+
 	// The type of this field will be made a pointer in the next major release of linodego.
 	ConfigID int `json:"config_id"`
 }

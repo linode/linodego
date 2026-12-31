@@ -20,6 +20,20 @@ const (
 	VPCTypeRDMA VPCType = "rdma"
 )
 
+// VPCIPv6RangeScope represents the scope of a VPC IPv6 range.
+// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+type VPCIPv6RangeScope string
+
+const (
+	// VPCIPv6RangeScopeGlobal represents a range drawn from the datacenter IPv6 inventory,
+	// routable to and from the internet.
+	VPCIPv6RangeScopeGlobal VPCIPv6RangeScope = "global"
+
+	// VPCIPv6RangeScopeVPC represents a customer-chosen private GUA range,
+	// routable only inside the VPC.
+	VPCIPv6RangeScopeVPC VPCIPv6RangeScope = "vpc"
+)
+
 type VPC struct {
 	ID          int    `json:"id"`
 	Label       string `json:"label"`
@@ -50,6 +64,9 @@ type VPCIPv4Range struct {
 // NOTE: IPv6 VPCs may not currently be available to all users.
 type VPCIPv6Range struct {
 	Range string `json:"range"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope"`
 }
 
 // VPCDefaultRanges represents the default settings for the internal and forbidden IPv4 address ranges in VPCs
@@ -91,6 +108,9 @@ type VPCCreateOptionsIPv4 struct {
 type VPCCreateOptionsIPv6 struct {
 	Range           *string `json:"range,omitzero"`
 	AllocationClass *string `json:"allocation_class,omitzero"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope,omitzero"`
 }
 
 type VPCUpdateOptions struct {
@@ -126,6 +146,7 @@ func (v VPC) GetCreateOptions() VPCCreateOptions {
 		IPv6: mapSlice(v.IPv6, func(i VPCIPv6Range) VPCCreateOptionsIPv6 {
 			return VPCCreateOptionsIPv6{
 				Range: copyValue(&i.Range),
+				Scope: copyValue(i.Scope),
 			}
 		}),
 	}
