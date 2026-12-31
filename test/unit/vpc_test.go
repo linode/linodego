@@ -78,6 +78,10 @@ func TestVPC_Get(t *testing.T) {
 	assert.Equal(t, "us-east", vpc.Region)
 
 	assert.Equal(t, "fd71:1140:a9d0::/52", vpc.IPv6[0].Range)
+	assert.Equal(t, linodego.VPCIPv6RangeScopeVPC, *vpc.IPv6[0].Scope)
+
+	createOpts := vpc.GetCreateOptions()
+	assert.Equal(t, linodego.VPCIPv6RangeScopeVPC, *createOpts.IPv6[0].Scope)
 
 	assert.NotEmpty(t, vpc.Subnets)
 	assert.Equal(t, 123, vpc.Subnets[0].ID)

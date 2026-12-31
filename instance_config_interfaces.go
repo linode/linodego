@@ -36,12 +36,18 @@ type InstanceConfigInterfaceIPv6 struct {
 type InstanceConfigInterfaceIPv6SLAAC struct {
 	Range   string `json:"range"`
 	Address string `json:"address"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope"`
 }
 
 // InstanceConfigInterfaceIPv6Range represents a single IPv6 range under a Linode interface.
 // NOTE: IPv6 interfaces may not currently be available to all users.
 type InstanceConfigInterfaceIPv6Range struct {
 	Range string `json:"range"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope"`
 }
 
 type VPCIPv4 struct {
@@ -87,6 +93,9 @@ type InstanceConfigInterfaceCreateOptionsIPv6 struct {
 // NOTE: IPv6 interfaces may not currently be available to all users.
 type InstanceConfigInterfaceCreateOptionsIPv6SLAAC struct {
 	Range string `json:"range"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope,omitzero"`
 }
 
 // InstanceConfigInterfaceCreateOptionsIPv6Range represents a single IPv6 ranges of a Linode interface
@@ -94,6 +103,9 @@ type InstanceConfigInterfaceCreateOptionsIPv6SLAAC struct {
 // NOTE: IPv6 interfaces may not currently be available to all users.
 type InstanceConfigInterfaceCreateOptionsIPv6Range struct {
 	Range *string `json:"range,omitzero"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope,omitzero"`
 }
 
 type InstanceConfigInterfaceUpdateOptions struct {
@@ -120,6 +132,9 @@ type InstanceConfigInterfaceUpdateOptionsIPv6 struct {
 // NOTE: IPv6 interfaces may not currently be available to all users.
 type InstanceConfigInterfaceUpdateOptionsIPv6SLAAC struct {
 	Range *string `json:"range,omitzero"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope,omitzero"`
 }
 
 // InstanceConfigInterfaceUpdateOptionsIPv6Range represents a single IPv6 ranges of a Linode interface
@@ -127,6 +142,9 @@ type InstanceConfigInterfaceUpdateOptionsIPv6SLAAC struct {
 // NOTE: IPv6 interfaces may not currently be available to all users.
 type InstanceConfigInterfaceUpdateOptionsIPv6Range struct {
 	Range *string `json:"range,omitzero"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope,omitzero"`
 }
 
 type InstanceConfigInterfacesReorderOptions struct {
@@ -172,6 +190,7 @@ func (i InstanceConfigInterface) GetCreateOptions() InstanceConfigInterfaceCreat
 				func(i InstanceConfigInterfaceIPv6SLAAC) InstanceConfigInterfaceCreateOptionsIPv6SLAAC {
 					return InstanceConfigInterfaceCreateOptionsIPv6SLAAC{
 						Range: i.Range,
+						Scope: copyValue(i.Scope),
 					}
 				},
 			),
@@ -180,6 +199,7 @@ func (i InstanceConfigInterface) GetCreateOptions() InstanceConfigInterfaceCreat
 				func(i InstanceConfigInterfaceIPv6Range) InstanceConfigInterfaceCreateOptionsIPv6Range {
 					return InstanceConfigInterfaceCreateOptionsIPv6Range{
 						Range: copyValue(&i.Range),
+						Scope: copyValue(i.Scope),
 					}
 				},
 			),
@@ -213,6 +233,7 @@ func (i InstanceConfigInterface) GetUpdateOptions() InstanceConfigInterfaceUpdat
 				func(i InstanceConfigInterfaceIPv6SLAAC) InstanceConfigInterfaceUpdateOptionsIPv6SLAAC {
 					return InstanceConfigInterfaceUpdateOptionsIPv6SLAAC{
 						Range: copyValue(&i.Range),
+						Scope: copyValue(i.Scope),
 					}
 				},
 			)
@@ -222,6 +243,7 @@ func (i InstanceConfigInterface) GetUpdateOptions() InstanceConfigInterfaceUpdat
 				func(i InstanceConfigInterfaceIPv6Range) InstanceConfigInterfaceUpdateOptionsIPv6Range {
 					return InstanceConfigInterfaceUpdateOptionsIPv6Range{
 						Range: copyValue(&i.Range),
+						Scope: copyValue(i.Scope),
 					}
 				},
 			)

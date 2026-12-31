@@ -157,11 +157,19 @@ func TestListRegionsVPCAvailability(t *testing.T) {
 			Region:                     "us-east",
 			Available:                  true,
 			AvailableIPV6PrefixLengths: []int{52, 48},
+			AvailableVPCTypes:          []linodego.VPCType{linodego.VPCTypeRegular, linodego.VPCTypeRDMA},
 		},
 		{
 			Region:                     "us-west",
 			Available:                  true,
 			AvailableIPV6PrefixLengths: []int{56, 52, 48},
+			AvailableVPCTypes:          []linodego.VPCType{linodego.VPCTypeRegular},
+		},
+		{
+			Region:                     "us-central",
+			Available:                  false,
+			AvailableIPV6PrefixLengths: []int{},
+			AvailableVPCTypes:          []linodego.VPCType{},
 		},
 	}
 
@@ -188,6 +196,20 @@ func TestGetRegionVPCAvailability(t *testing.T) {
 		Region:                     "us-east",
 		Available:                  true,
 		AvailableIPV6PrefixLengths: []int{52, 60},
+		AvailableVPCTypes:          []linodego.VPCType{linodego.VPCTypeRegular, linodego.VPCTypeRDMA},
+		AvailableIPv6Ranges: []linodego.RegionVPCAvailableIPv6Range{
+			{
+				Scope:                      linodego.VPCIPv6RangeScopeGlobal,
+				VPCTypes:                   []linodego.VPCType{linodego.VPCTypeRegular},
+				AvailableIPv6PrefixLengths: []int{44, 48, 52},
+			},
+			{
+				Scope:           linodego.VPCIPv6RangeScopeVPC,
+				VPCTypes:        []linodego.VPCType{linodego.VPCTypeRegular},
+				AllowedRanges:   []string{"2000::/3", "fd00::/8"},
+				ForbiddenRanges: []string{"2600:3c00::/24", "fd00:a9fe:a9fe::/48"},
+			},
+		},
 	}
 
 	assert.Equal(t, expected, availability, "Expected region vpc availability to match expected data")

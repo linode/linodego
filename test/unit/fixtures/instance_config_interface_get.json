@@ -15,12 +15,14 @@
         "slaac": [
             {
                 "range": "1234::5678/64",
-                "address": "1234::5678"
+                "address": "1234::5678",
+                "scope": "global"
             }
         ],
         "ranges": [
             {
-                "range": "1234::5678/64"
+                "range": "1234::5678/64",
+                "scope": "global"
             }
         ],
         "is_public": true

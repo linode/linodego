@@ -1,8 +1,22 @@
 {
   "region": "us-east",
   "available": true,
+  "available_vpc_types": ["regular", "rdma"],
   "available_ipv6_prefix_lengths": [
     52,
     60
+  ],
+  "available_ipv6_ranges": [
+    {
+      "scope": "global",
+      "vpc_types": ["regular"],
+      "available_ipv6_prefix_lengths": [44, 48, 52]
+    },
+    {
+      "scope": "vpc",
+      "vpc_types": ["regular"],
+      "allowed_ranges": ["2000::/3", "fd00::/8"],
+      "forbidden_ranges": ["2600:3c00::/24", "fd00:a9fe:a9fe::/48"]
+    }
   ]
 }

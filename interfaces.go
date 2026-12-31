@@ -138,12 +138,18 @@ type VPCInterfaceIPv6 struct {
 type VPCInterfaceIPv6SLAAC struct {
 	Range   string `json:"range"`
 	Address string `json:"address"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope"`
 }
 
 // VPCInterfaceIPv6Range contains the information for a single IPv6 range under a VPC.
 // NOTE: IPv6 VPC interfaces may not currently be available to all users.
 type VPCInterfaceIPv6Range struct {
 	Range string `json:"range"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope"`
 }
 
 type VLANInterface struct {
@@ -259,19 +265,25 @@ type VPCInterfaceIPv4RangeCreateOptions struct {
 type VPCInterfaceIPv6CreateOptions struct {
 	SLAAC    []VPCInterfaceIPv6SLAACCreateOptions `json:"slaac,omitzero"`
 	Ranges   []VPCInterfaceIPv6RangeCreateOptions `json:"ranges,omitzero"`
-	IsPublic *bool                                `json:"is_public"`
+	IsPublic *bool                                `json:"is_public,omitzero"`
 }
 
 // VPCInterfaceIPv6SLAACCreateOptions defines the IPv6 SLAAC configuration parameters for VPC creation.
 // NOTE: IPv6 interfaces may not currently be available to all users.
 type VPCInterfaceIPv6SLAACCreateOptions struct {
 	Range string `json:"range"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope,omitzero"`
 }
 
 // VPCInterfaceIPv6RangeCreateOptions defines the IPv6 range configuration parameters for VPC creation.
 // NOTE: IPv6 interfaces may not currently be available to all users.
 type VPCInterfaceIPv6RangeCreateOptions struct {
 	Range string `json:"range"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	Scope *VPCIPv6RangeScope `json:"scope,omitzero"`
 }
 
 type VPCInterfaceUpdateOptions struct {

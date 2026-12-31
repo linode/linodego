@@ -3,6 +3,7 @@
     {
       "region": "us-east",
       "available": true,
+      "available_vpc_types": ["regular", "rdma"],
       "available_ipv6_prefix_lengths": [
         52,
         48
@@ -11,14 +12,21 @@
     {
       "region": "us-west",
       "available": true,
+      "available_vpc_types": ["regular"],
       "available_ipv6_prefix_lengths": [
         56,
         52,
         48
       ]
+    },
+    {
+      "region": "us-central",
+      "available": false,
+      "available_vpc_types": [],
+      "available_ipv6_prefix_lengths": []
     }
   ],
   "page": 1,
   "pages": 1,
-  "results": 2
+  "results": 3
 }

@@ -13,9 +13,27 @@ type RegionAvailability struct {
 
 // RegionVPCAvailability represents a linode region vpc availability object.
 type RegionVPCAvailability struct {
-	Region                     string `json:"region"`
-	Available                  bool   `json:"available"`
-	AvailableIPV6PrefixLengths []int  `json:"available_ipv6_prefix_lengths"`
+	Region                     string    `json:"region"`
+	Available                  bool      `json:"available"`
+	AvailableIPV6PrefixLengths []int     `json:"available_ipv6_prefix_lengths"`
+	AvailableVPCTypes          []VPCType `json:"available_vpc_types"`
+
+	// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+	AvailableIPv6Ranges []RegionVPCAvailableIPv6Range `json:"available_ipv6_ranges"`
+}
+
+// RegionVPCAvailableIPv6Range represents the IPv6 range kinds available for VPCs in a region.
+// NOTE: Private IPv6 VPC ranges may not currently be available to all users.
+type RegionVPCAvailableIPv6Range struct {
+	Scope    VPCIPv6RangeScope `json:"scope"`
+	VPCTypes []VPCType         `json:"vpc_types"`
+
+	// Returned for ranges with the global scope.
+	AvailableIPv6PrefixLengths []int `json:"available_ipv6_prefix_lengths"`
+
+	// Returned for ranges with the vpc scope.
+	AllowedRanges   []string `json:"allowed_ranges"`
+	ForbiddenRanges []string `json:"forbidden_ranges"`
 }
 
 // ListRegionsAvailability lists Regions. This endpoint is cached by default.

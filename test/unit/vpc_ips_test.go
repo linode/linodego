@@ -80,6 +80,7 @@ func TestVPCSpecificIPv6Addresses_List(t *testing.T) {
 
 	assert.True(t, *vpcIPs[0].IPv6IsPublic)
 	assert.Equal(t, "1234::5678/64", *vpcIPs[0].IPv6Range)
+	assert.Equal(t, linodego.VPCIPv6RangeScopeGlobal, *vpcIPs[0].IPv6RangeScope)
 	assert.Equal(t, "1234::5678", vpcIPs[0].IPv6Addresses[0].SLAACAddress)
 }
 

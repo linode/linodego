@@ -146,6 +146,8 @@ func TestInterface_GetVPC(t *testing.T) {
 
 	assert.Equal(t, "1234::/64", iface.VPC.IPv6.SLAAC[0].Range)
 	assert.Equal(t, "1234::5678", iface.VPC.IPv6.SLAAC[0].Address)
+	assert.Equal(t, linodego.VPCIPv6RangeScopeGlobal, *iface.VPC.IPv6.SLAAC[0].Scope)
+	assert.Equal(t, linodego.VPCIPv6RangeScopeGlobal, *iface.VPC.IPv6.Ranges[0].Scope)
 
 	assert.Equal(t, "4321::/64", iface.VPC.IPv6.Ranges[0].Range)
 
